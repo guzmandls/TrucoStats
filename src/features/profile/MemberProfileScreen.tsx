@@ -36,7 +36,14 @@ export function MemberProfileScreen() {
   const { group, matches } = useGroup(id)
   const member = group?.members.find((item) => item.id === memberId) ?? null
   const isMe = !!group && group.myMemberId === memberId
-  const [personal, setPersonal] = useState<PersonalState>('loading')
+  // Lo que se cargó y de qué integrante: si se pasa de un perfil a otro, el del
+  // anterior no se muestra ni un instante.
+  const [loaded, setLoaded] = useState<{
+    memberId: string
+    value: PersonalState
+  } | null>(null)
+  const personal: PersonalState =
+    loaded && loaded.memberId === memberId ? loaded.value : 'loading'
 
   useEffect(() => {
     if (group && !member) {
@@ -52,30 +59,25 @@ export function MemberProfileScreen() {
       return
     }
     let active = true
+    const show = (value: PersonalState) => {
+      if (active) {
+        setLoaded({ memberId, value })
+      }
+    }
     if (isMe) {
       const load = () =>
-        Promise.all([loadMatches(), loadGroups()]).then(([all, groups]) => {
-          if (active) {
-            setPersonal({
-              ...personalSummary(myMatches(activeMatches(all), groups)),
-              groups: groups.length,
-            })
-          }
-        })
+        Promise.all([loadMatches(), loadGroups()]).then(([all, groups]) =>
+          show({
+            ...personalSummary(myMatches(activeMatches(all), groups)),
+            groups: groups.length,
+          }),
+        )
       void load()
       void pullQuickMatches().then(load)
     } else if (inviteCode) {
       fetchMemberProfile(inviteCode, memberId)
-        .then((value) => {
-          if (active) {
-            setPersonal(value)
-          }
-        })
-        .catch(() => {
-          if (active) {
-            setPersonal('offline')
-          }
-        })
+        .then(show)
+        .catch(() => show('offline'))
     }
     return () => {
       active = false
@@ -106,17 +108,41 @@ export function MemberProfileScreen() {
   }
   const edit = () => navigate('/perfil/editar')
 
-  if (!group || !matches || !member) {
+  // En un grupo que no está en el servidor, solo se conocen las tuyas.
+  const shown: PersonalState =
+    group && !isMe && !inviteCode ? null : personal
+
+  // La misma barra mientras se espera y después: no cambia al aparecer la página.
+  const header = (
+    <PageHeader
+      title={member?.name ?? ''}
+      center={
+        points === null ? undefined : (
+          <span className={styles.headerPoints}>{points} Pts</span>
+        )
+      }
+      leading={
+        <HeaderIconButton label="Volver" onClick={back}>
+          <BackIcon />
+        </HeaderIconButton>
+      }
+      trailing={
+        isMe ? (
+          <HeaderIconButton label="Editar perfil" onClick={edit}>
+            <PencilIcon />
+          </HeaderIconButton>
+        ) : undefined
+      }
+    />
+  )
+
+  // La página se dibuja recién cuando se sabe todo lo que muestra (también si
+  // esa persona tiene cuenta, que lo dice el servidor): así no aparece primero
+  // sin las estadísticas personales y después cambia.
+  if (!group || !matches || !member || shown === 'loading') {
     return (
       <Screen>
-        <PageHeader
-          title="Perfil"
-          leading={
-            <HeaderIconButton label="Volver" onClick={back}>
-              <BackIcon />
-            </HeaderIconButton>
-          }
-        />
+        {header}
         <ScreenContent>{null}</ScreenContent>
       </Screen>
     )
@@ -124,31 +150,10 @@ export function MemberProfileScreen() {
 
   const colors = avatarColors(group.members.map((item) => item.id))
   const stats = memberStats(member, matches)
-  // En un grupo que no está en el servidor, solo se conocen las tuyas.
-  const shown: PersonalState = !isMe && !inviteCode ? null : personal
 
   return (
     <Screen>
-      <PageHeader
-        title={member.name}
-        center={
-          points === null ? undefined : (
-            <span className={styles.headerPoints}>{points} Pts</span>
-          )
-        }
-        leading={
-          <HeaderIconButton label="Volver" onClick={back}>
-            <BackIcon />
-          </HeaderIconButton>
-        }
-        trailing={
-          isMe ? (
-            <HeaderIconButton label="Editar perfil" onClick={edit}>
-              <PencilIcon />
-            </HeaderIconButton>
-          ) : undefined
-        }
-      />
+      {header}
       <ScreenContent flush>
         <ProfileView
           photo={{
@@ -157,7 +162,7 @@ export function MemberProfileScreen() {
             src: member.avatar,
           }}
           onPhoto={isMe ? edit : undefined}
-          personal={shown === 'loading' || shown === 'offline' ? null : shown}
+          personal={shown === 'offline' ? null : shown}
         >
           {shown === 'offline' && (
             <div className={styles.notice}>

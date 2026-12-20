@@ -122,6 +122,38 @@ describe('perfil desde un grupo', () => {
     expect(screen.queryByRole('button', { name: 'Editar perfil' })).toBeNull()
   })
 
+  it('no muestra nada debajo de la barra hasta que responde el servidor', async () => {
+    let answer: (response: Response) => void = () => undefined
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            answer = resolve
+          }),
+      ),
+    )
+    renderProfile('m2')
+
+    // Mientras tanto, la barra ya es la definitiva y la página no se dibuja (si
+    // se dibujara, aparecería sin las estadísticas personales y después cambiaría).
+    expect(await screen.findByText('Pedro')).toBeInTheDocument()
+    expect(await screen.findByText(/Pts$/)).toBeInTheDocument()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(screen.queryByText('Estadísticas en “Los del truco”')).toBeNull()
+
+    answer(
+      new Response(JSON.stringify({ personal: pedroPersonal }), { status: 200 }),
+    )
+
+    expect(
+      await screen.findByText('Estadísticas personales'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Estadísticas en “Los del truco”'),
+    ).toBeInTheDocument()
+  })
+
   it('sin conexión lo dice y muestra igual las del grupo', async () => {
     serve(() => {
       throw new TypeError('sin conexión')

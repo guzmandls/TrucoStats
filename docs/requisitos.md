@@ -440,6 +440,8 @@ Los usuarios tendrán un perfil con sus estadísticas personales: sus partidas r
 
 El perfil personal será visible para los integrantes de los grupos en los que participa.
 
+Al abrir el perfil de otro integrante desde un grupo, la página se muestra recién cuando el servidor responde (es quien sabe si ese integrante tiene cuenta y sus estadísticas personales): mientras tanto se ve solo la barra de arriba, ya con su nombre y sus puntos. Nunca aparece primero incompleta y después cambia.
+
 Cada partida de grupo se cuenta desde el equipo del integrante de la persona (también si la anotaron con un apodo): gana si ganó su equipo. Las partidas de grupo en las que no jugó no cuentan.
 
 ### 6.6. Criterios de cálculo y privacidad
