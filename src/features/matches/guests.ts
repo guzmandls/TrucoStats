@@ -10,17 +10,18 @@ export function normalizeName(value: string): string {
 // De qué integrante es cada nombre con el que pudieron anotarlo como invitado:
 // su nombre en el grupo y sus apodos. Así, al agregar al grupo a alguien que
 // jugó como invitado con ese mismo nombre, sus partidas anteriores le cuentan
-// sin escribir apodos. Los apodos van después: si un nombre coincide con el
-// apodo de otro integrante, manda el apodo, que se eligió a propósito.
+// sin escribir apodos. El servidor no deja que un nombre coincida con el de otro
+// integrante ni con un apodo ajeno; si igual pasa (datos anteriores), manda el
+// nombre, para que nadie se quede con las partidas de otro.
 function aliasOwners(group: Group): Map<string, { id: string; name: string }> {
   const owners = new Map<string, { id: string; name: string }>()
-  for (const member of group.members) {
-    owners.set(normalizeName(member.name), { id: member.id, name: member.name })
-  }
   for (const member of group.members) {
     for (const alias of member.aliases ?? []) {
       owners.set(normalizeName(alias), { id: member.id, name: member.name })
     }
+  }
+  for (const member of group.members) {
+    owners.set(normalizeName(member.name), { id: member.id, name: member.name })
   }
   return owners
 }

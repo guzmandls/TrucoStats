@@ -183,6 +183,40 @@ describe('perfil de otro integrante', () => {
     })
   })
 
+  it('cuenta las partidas en que lo anotaron como invitado con su mismo nombre', async () => {
+    // Pedro jugó como invitado "PEDRO" (antes de que lo agregaran), y ganó.
+    await send(
+      'POST',
+      `/api/grupos/${codes.g1}/partidas`,
+      {
+        id: 'mismo-nombre',
+        type: 'group',
+        modality: '2v2',
+        playedAt: '2026-10-08T20:00:00.000Z',
+        durationSeconds: 600,
+        target: 30,
+        winner: 'ellos',
+        teams: {
+          nos: [
+            { id: 'g1-juan', name: 'Juan' },
+            { id: 'x0', name: 'Otro', guest: true },
+          ],
+          ellos: [
+            { id: 'g1-libre', name: 'Libre' },
+            { id: 'x1', name: 'PEDRO', guest: true },
+          ],
+        },
+        scores: { nos: 10, ellos: 30 },
+      },
+      juan,
+    )
+
+    const body = (await (await profileOf('g1-pedro')).json()) as Profile
+    expect(body.personal).toMatchObject({
+      group: { total: 1, wins: 1 },
+    })
+  })
+
   it('un lugar que nadie eligió no tiene estadísticas personales', async () => {
     const body = (await (await profileOf('g1-libre')).json()) as Profile
     expect(body.personal).toBeNull()

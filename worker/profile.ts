@@ -32,7 +32,8 @@ function summarize(played: Played[]): TypeSummary {
 
 // Las partidas de grupo que jugó un integrante (no canceladas), con el equipo en
 // que jugó. Como en la app, también cuentan aquellas en que lo anotaron como
-// invitado con uno de sus apodos, si no jugaba ya con su lugar.
+// invitado con su nombre o uno de sus apodos, si no jugaba ya con su lugar. Si
+// un apodo es el nombre de otro integrante, manda el nombre.
 async function memberMatches(
   memberId: string,
   groupId: string,
@@ -43,7 +44,25 @@ async function memberMatches(
   )
     .bind(memberId)
     .all<{ alias_norm: string }>()
-  const aliasSet = new Set(aliases.map((alias) => alias.alias_norm))
+  const { results: names } = await env.DB.prepare(
+    'SELECT id, name FROM members WHERE group_id = ? AND active = 1',
+  )
+    .bind(groupId)
+    .all<{ id: string; name: string }>()
+  const ownName = names.find((member) => member.id === memberId)?.name
+  const otherNames = new Set(
+    names
+      .filter((member) => member.id !== memberId)
+      .map((member) => normalizeAlias(member.name)),
+  )
+  const isMine = (guestName: string) => {
+    const norm = normalizeAlias(guestName)
+    return (
+      (ownName !== undefined && norm === normalizeAlias(ownName)) ||
+      (aliases.some((alias) => alias.alias_norm === norm) &&
+        !otherNames.has(norm))
+    )
+  }
 
   const { results } = await env.DB.prepare(
     `SELECT m.id, m.winner, m.duration_seconds, mp.member_id, mp.name, mp.team, mp.is_guest
@@ -74,7 +93,7 @@ async function memberMatches(
     const asAlias = own
       ? undefined
       : rows.find(
-          (row) => row.is_guest === 1 && aliasSet.has(normalizeAlias(row.name)),
+          (row) => row.is_guest === 1 && isMine(row.name),
         )
     const seat = own ?? asAlias
     if (seat) {

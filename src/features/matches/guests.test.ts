@@ -117,7 +117,7 @@ describe('forStats', () => {
     ])
   })
 
-  it('si un nombre es apodo de otro integrante, manda el apodo', () => {
+  it('si un nombre es apodo de otro integrante (datos viejos), manda el nombre', () => {
     const renamed: Group = {
       ...group,
       members: [
@@ -133,7 +133,7 @@ describe('forStats', () => {
 
     const [result] = forStats(renamed, [old])
 
-    expect(result.teams.nos).toEqual([{ id: 'm1', name: 'Juan' }])
+    expect(result.teams.nos).toEqual([{ id: 'm2', name: 'Pepe' }])
   })
 
   it('si el integrante ya juega esa partida, el invitado con su apodo es otra persona', () => {

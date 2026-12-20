@@ -12,6 +12,37 @@ export function normalizeAlias(value: string): string {
   return value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 }
 
+// Por qué un integrante no puede llamarse así, o null si puede. El nombre de un
+// integrante vale como apodo (las partidas en que anotaron a un invitado con
+// ese nombre cuentan para él), así que no puede ser el nombre ni un apodo de
+// otro integrante: si no, alguien podría quedarse con las partidas de otro.
+// memberId es el integrante que se renombra (null si es uno nuevo).
+export async function memberNameConflict(
+  groupId: string,
+  name: string,
+  memberId: string | null,
+  env: Env,
+): Promise<string | null> {
+  const norm = normalizeAlias(name)
+  const { results: names } = await env.DB.prepare(
+    'SELECT name FROM members WHERE group_id = ? AND active = 1 AND id <> ?',
+  )
+    .bind(groupId, memberId ?? '')
+    .all<{ name: string }>()
+  if (names.some((other) => normalizeAlias(other.name) === norm)) {
+    return `Ya hay un integrante que se llama “${name.trim()}”`
+  }
+  const alias = await env.DB.prepare(
+    'SELECT 1 FROM member_aliases WHERE group_id = ? AND alias_norm = ? AND member_id <> ?',
+  )
+    .bind(groupId, norm, memberId ?? '')
+    .first()
+  if (alias) {
+    return `“${name.trim()}” es el apodo de otro integrante`
+  }
+  return null
+}
+
 // Cambia los apodos de un integrante (reemplaza la lista completa). Los apodos
 // son los nombres con los que pudieron anotarlo en partidas anteriores como
 // invitado: esas partidas pasan a contar para él. Lo puede hacer el propio

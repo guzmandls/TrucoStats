@@ -77,6 +77,22 @@ describe('CreateGroupScreen', () => {
     expect(await location()).toBe('/')
   })
 
+  it('no guarda el grupo si dos integrantes tienen el mismo nombre', async () => {
+    renderScreen()
+    fireEvent.change(memberInput(2), { target: { value: ' JUÁN' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar grupo' }))
+
+    expect(
+      await screen.findByText('Hay dos integrantes con el mismo nombre.'),
+    ).toBeInTheDocument()
+    expect(await loadGroups()).toEqual([])
+
+    fireEvent.change(memberInput(2), { target: { value: 'Pedro' } })
+    expect(
+      screen.queryByText('Hay dos integrantes con el mismo nombre.'),
+    ).not.toBeInTheDocument()
+  })
+
   it('muestra dos integrantes al empezar', () => {
     renderScreen()
     expect(screen.getByLabelText('Nombre del grupo')).toBeInTheDocument()

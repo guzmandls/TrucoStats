@@ -1,6 +1,7 @@
 import { isNonEmptyString, isAvatar, MAX_NAME_LENGTH, type Env } from './groups'
 import { errorResponse, json } from './http'
 import { membershipOf } from './access'
+import { memberNameConflict } from './aliases'
 import { findGroupIdByCode } from './matches'
 import { setAccountAvatarStatements } from './accountAvatar'
 import { authenticate } from './users'
@@ -77,6 +78,18 @@ export async function updateMember(
       'Solo el propio integrante puede cambiar su nombre una vez que eligió su lugar',
       403,
     )
+  }
+
+  if (hasName) {
+    const conflict = await memberNameConflict(
+      groupId,
+      fields.name as string,
+      memberId,
+      env,
+    )
+    if (conflict) {
+      return errorResponse(conflict, 409)
+    }
   }
 
   const statements = []

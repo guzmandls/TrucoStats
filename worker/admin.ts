@@ -1,4 +1,5 @@
 import { membershipOf, type Membership } from './access'
+import { memberNameConflict } from './aliases'
 import { isNonEmptyString, isAvatar, MAX_NAME_LENGTH, type Env } from './groups'
 import { errorResponse, json } from './http'
 import { findGroupIdByCode } from './matches'
@@ -127,6 +128,10 @@ export async function addMember(
     )
   }
   const name = fields.name.trim()
+  const conflict = await memberNameConflict(context.groupId, name, null, env)
+  if (conflict) {
+    return errorResponse(conflict, 409)
+  }
   try {
     await env.DB.prepare(
       'INSERT INTO members (id, group_id, name, avatar) VALUES (?, ?, ?, ?)',
