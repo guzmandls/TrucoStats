@@ -5,6 +5,7 @@ import {
   Button,
   ConfirmDialog,
   HeaderIconButton,
+  Notice,
   PageHeader,
   Screen,
   ScreenContent,
@@ -14,6 +15,7 @@ import {
   TextInput,
 } from '../../components/ui'
 import { useSession } from '../../lib/session'
+import { normalizeName } from '../matches/guests'
 import type { Group, Member } from './types'
 import { registerGroup } from './groupsApi'
 import { saveGroup, setGroupInviteCode } from './groupsStorage'
@@ -35,6 +37,7 @@ export function CreateGroupScreen() {
   const [name, setName] = useState('')
   const [count, setCount] = useState(2)
   const [confirming, setConfirming] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const session = useSession()
   const registered = session?.user.username != null
   // El integrante del creador sugiere su usuario, que puede cambiar.
@@ -78,6 +81,7 @@ export function CreateGroupScreen() {
   }
 
   const handleMemberNameChange = (index: number, newName: string) => {
+    setError(null)
     setMembers((prev) => {
       const next = prev.slice()
       if (next[index]) {
@@ -89,6 +93,13 @@ export function CreateGroupScreen() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
+    // El nombre de un integrante vale como apodo (las partidas en que anotaron a
+    // un invitado con ese nombre cuentan para él): no puede haber dos iguales.
+    const names = members.map((member) => normalizeName(member.name))
+    if (new Set(names).size !== names.length) {
+      setError('Hay dos integrantes con el mismo nombre.')
+      return
+    }
     const now = new Date().toISOString()
     const adminId = members[0]?.id ?? createId()
     const group: Group = {
@@ -172,6 +183,7 @@ export function CreateGroupScreen() {
         </ScreenContent>
 
         <ScreenFooter>
+          {error && <Notice>{error}</Notice>}
           <Button type="submit" variant="inverse">
             Guardar grupo
           </Button>

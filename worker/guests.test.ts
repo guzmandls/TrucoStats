@@ -209,3 +209,70 @@ describe('PUT /integrantes/:id/apodos', () => {
     expect((await put('m3', ['Pedrito'])).status).toBe(200)
   })
 })
+
+describe('el nombre de un integrante vale como apodo', () => {
+  function put(memberId: string, aliases: unknown, token = adminToken) {
+    return send(
+      'PUT',
+      `/api/grupos/${code}/integrantes/${memberId}/apodos`,
+      { aliases },
+      token,
+    )
+  }
+
+  function addMember(name: string) {
+    return send(
+      'POST',
+      `/api/grupos/${code}/integrantes`,
+      { id: `nuevo-${name}`, name },
+      adminToken,
+    )
+  }
+
+  function rename(memberId: string, name: string, token = adminToken) {
+    return send(
+      'PATCH',
+      `/api/grupos/${code}/integrantes/${memberId}`,
+      { name },
+      token,
+    )
+  }
+
+  async function error(response: Response): Promise<string> {
+    return ((await response.json()) as { error: string }).error
+  }
+
+  it('no se puede agregar un integrante con el apodo de otro', async () => {
+    await put('m2', ['Tolo'], pedroToken)
+
+    const response = await addMember(' tóLO')
+
+    expect(response.status).toBe(409)
+    expect(await error(response)).toBe('“tóLO” es el apodo de otro integrante')
+  })
+
+  it('no se puede agregar un integrante con el nombre de otro', async () => {
+    const response = await addMember('LUIS')
+
+    expect(response.status).toBe(409)
+    expect(await error(response)).toBe('Ya hay un integrante que se llama “LUIS”')
+  })
+
+  it('no se puede cambiar el nombre al de otro integrante o a un apodo ajeno', async () => {
+    await put('m1', ['Tolo'])
+
+    expect((await rename('m2', 'Luis', pedroToken)).status).toBe(409)
+    expect((await rename('m2', 'Tolo', pedroToken)).status).toBe(409)
+  })
+
+  it('cada uno puede usar su propio apodo como nombre y guardar su mismo nombre', async () => {
+    await put('m2', ['Pedrito'], pedroToken)
+
+    expect((await rename('m2', 'Pedrito', pedroToken)).status).toBe(200)
+    expect((await rename('m2', 'Pedrito', pedroToken)).status).toBe(200)
+  })
+
+  it('un nombre libre se puede usar', async () => {
+    expect((await addMember('Conde')).status).toBe(201)
+  })
+})
