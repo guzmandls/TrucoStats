@@ -143,7 +143,9 @@ describe('perfil desde un grupo', () => {
     expect(screen.queryByText('Estadísticas en “Los del truco”')).toBeNull()
 
     answer(
-      new Response(JSON.stringify({ personal: pedroPersonal }), { status: 200 }),
+      new Response(JSON.stringify({ personal: pedroPersonal }), {
+        status: 200,
+      }),
     )
 
     expect(
