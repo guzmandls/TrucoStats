@@ -506,11 +506,19 @@ export async function listMatches(
     .bind(groupId)
     .all<PlayerRow>()
 
+  // Los jugadores se agrupan por partida en una sola pasada (buscarlos en toda
+  // la lista para cada partida se vuelve lento a medida que crece el historial).
+  const playersByMatch = new Map<string, PlayerRow[]>()
+  for (const player of players) {
+    const list = playersByMatch.get(player.match_id)
+    if (list) {
+      list.push(player)
+    } else {
+      playersByMatch.set(player.match_id, [player])
+    }
+  }
   const matches = rows.map((row) =>
-    toMatch(
-      row,
-      players.filter((player) => player.match_id === row.id),
-    ),
+    toMatch(row, playersByMatch.get(row.id) ?? []),
   )
   return json({ matches }, 200, { etag: tag })
 }
