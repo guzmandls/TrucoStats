@@ -120,6 +120,22 @@ describe('partidas rápidas en la cuenta', () => {
         )
       ).status,
     ).toBe(400)
+    // El ganador tiene que llegar al objetivo, y el perdedor no.
+    for (const scores of [
+      { nos: 25, ellos: 21 },
+      { nos: 31, ellos: 30 },
+    ]) {
+      expect(
+        (
+          await send(
+            'POST',
+            '/api/partidas-rapidas',
+            { ...partida, scores },
+            juan,
+          )
+        ).status,
+      ).toBe(400)
+    }
   })
 
   it('al eliminar la cuenta se borran sus partidas rápidas', async () => {

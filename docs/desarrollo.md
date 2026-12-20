@@ -52,6 +52,8 @@ docs/           requisitos, este diario y pendientes
 - **Vite:** levanta el entorno de desarrollo y arma la versión final (**build**, carpeta `dist`). Con `define` inyecta datos al compilar (la fecha de la versión que se ve al pie del inicio). Su **proxy** de desarrollo reenvía `/api` al Worker local, así la app y el servidor parecen un solo sitio, igual que en producción.
 - **CSS Modules:** estilos propios de cada componente, sin choques de nombres.
 - **npm y `package.json`:** dependencias y comandos (`npm run dev`, `build`, `test`, `deploy`, `icons`). Una **dependencia de desarrollo** (por ejemplo `@cloudflare/workers-types`) solo sirve para programar y no viaja en la app publicada.
+- **`npm audit`:** revisa las dependencias contra una lista pública de vulnerabilidades; `npm audit fix` las actualiza a versiones corregidas. Se revisan también las de desarrollo (sin `--omit=dev`): no viajan en la app, pero corren en la PC.
+- **`npm ci`:** instala exactamente lo que dice `package-lock.json`. Sirve para volver a un estado conocido después de una actualización.
 - **ESLint** encuentra errores y malas prácticas; **Prettier** solo da formato. Se mantienen en cero avisos para que la deuda no se acumule.
 - **Git y GitHub:** una rama por funcionalidad → pull request → merge → borrar la rama. Antes de cada merge se corren las pruebas, ESLint y Prettier.
 
@@ -135,6 +137,7 @@ docs/           requisitos, este diario y pendientes
   - `vars` en `wrangler.jsonc` es para datos públicos, como `APP_URL`.
   - Los **secretos** (la clave de Brevo) se cargan con Wrangler y nunca van al repositorio.
   - En local van en `.dev.vars`, que Git ignora.
+- **Cron Trigger** (tarea programada): Cloudflare ejecuta el Worker solo, según un horario escrito en `triggers.crons` de `wrangler.jsonc` (`"0 7 * * *"`: todos los días a las 7:00 UTC). En vez de `fetch` (un pedido), ejecuta `scheduled`. Se usa para borrar lo vencido de toda la base (sesiones, enlaces, intentos y partidas en vivo viejas), que limpiar "cuando alguien la usa" no alcanza: un grupo que deja de jugar nunca vuelve a disparar esa limpieza. Gratis en el plan básico.
 - **Ruta de salud** (`/api/salud`): responde "estoy funcionando"; se usa para comprobar cada publicación.
 - **Placement:** por defecto el Worker corre cerca del usuario, pero la base está en el este de EE.UU. Como cada pedido hace varias consultas seguidas, se configuró el Worker para correr junto a la base (`placement.region`). Quedó un solo viaje largo, y los pedidos pasaron de ~0,7 s a ~0,27 s.
 
@@ -222,7 +225,7 @@ docs/           requisitos, este diario y pendientes
   - Nunca dos envíos a la vez: si ya hay uno en curso, se pide una vuelta más.
 - **`Promise.allSettled`:** espera todas las promesas, salgan bien o mal, y deja decidir con cada resultado. `Promise.all` se rinde con la primera que falla.
 - **Orden entre servidor y celular:** para salir de un grupo, primero confirma el servidor y después se cambia lo local. Así los dos lados no quedan contradiciéndose si falla la conexión.
-- **Operaciones en dos pasos:** una partida cancelada sin conexión se envía y después se cancela en el servidor. Como enviar es idempotente, si falla el segundo paso se reintenta todo sin riesgo.
+- **Mejor un paso que dos:** una partida cancelada mientras se contaba se enviaba y después se cancelaba con otro pedido. Si el segundo fallaba (por ejemplo, se cortaba la conexión y el reintento llegaba pasado el plazo para cancelar), la partida abandonada quedaba contando. Ahora el servidor la guarda ya cancelada en el mismo lote atómico: lo que tiene que pasar junto se manda junto.
 - **Borrados pendientes:** una partida rápida eliminada sin conexión se borra del celular enseguida y queda anotada para borrarla del servidor cuando vuelva la conexión; mientras tanto, al traer las de la cuenta no reaparece.
 - **Fuente de verdad:** con sesión iniciada, el servidor dice qué integrante es cada cuenta. Lo que quedó guardado en el celular de otra sesión no vale.
 - **Validar antes de guardar en el celular:** lo que se guarda sin conexión y se envía después (como un grupo nuevo) se valida en el formulario. Si lo rechazara el servidor más tarde, ya no habría a quién avisarle y quedaría sin enviar.
@@ -271,6 +274,8 @@ docs/           requisitos, este diario y pendientes
 
 - **No dar algo por arreglado sin reproducir el caso real.** El error más largo era el service worker guardando respuestas de la API, y solo pasaba en el sitio publicado.
 - **Medir antes de optimizar.** La lentitud no era el código sino la distancia entre el servidor y la base.
+- **Un error en una lista no debe frenar las demás.** El envío de partidas rápidas se cortaba entero si el servidor rechazaba una sola, y las siguientes no se subían nunca. Cada elemento se trata por separado: el rechazo de uno se saltea, y solo la falta de conexión frena todo.
+- **Validar en el servidor lo que la app ya garantiza.** El contador nunca deja un ganador sin llegar al objetivo, pero el servidor también lo comprueba: los datos pueden llegar de una versión vieja, de un error o de un pedido armado a mano.
 - **Probar como lo usa la gente.** Instalada a pantalla completa, la app se comportaba distinto que en Safari.
 
 ## Cómo publicar

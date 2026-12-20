@@ -128,6 +128,16 @@ export async function createQuickMatch(
       400,
     )
   }
+  // Como en las de grupo: el ganador llegó al objetivo y el perdedor no.
+  if (
+    (scores[winner] as number) < body.target ||
+    (scores[loser] as number) >= body.target
+  ) {
+    return errorResponse(
+      'El ganador debe llegar al objetivo y el perdedor no',
+      400,
+    )
+  }
 
   const existing = await env.DB.prepare(
     'SELECT user_id FROM matches WHERE id = ?',

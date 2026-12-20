@@ -1,4 +1,4 @@
-import { apiRequest, deleteRequest } from '../../lib/api'
+import { ApiError, apiRequest, deleteRequest } from '../../lib/api'
 import { getSession, isRegistered } from '../../lib/session'
 import { deleteMatch, loadMatches, saveMatch } from './matchesStorage'
 import type { Match } from './types'
@@ -66,11 +66,24 @@ export async function syncQuickMatches(): Promise<void> {
       (match) => isQuick(match) && !match.syncedAt,
     )
     for (const match of unsent) {
-      await apiRequest('/api/partidas-rapidas', {
-        method: 'POST',
-        body: JSON.stringify(match),
-      })
-      await saveMatch({ ...match, syncedAt: new Date().toISOString() })
+      try {
+        await apiRequest('/api/partidas-rapidas', {
+          method: 'POST',
+          body: JSON.stringify(match),
+        })
+        await saveMatch({ ...match, syncedAt: new Date().toISOString() })
+      } catch (error) {
+        // Si el servidor rechaza esa partida, se sigue con las demás (queda en
+        // el celular). Sin conexión, sin sesión o con el servidor caído, se
+        // frena y se reintenta en la próxima sincronización.
+        if (
+          !(error instanceof ApiError) ||
+          error.status === 401 ||
+          error.status >= 500
+        ) {
+          throw error
+        }
+      }
     }
   } catch {
     // Sin conexión: se reintenta en la próxima sincronización.

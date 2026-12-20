@@ -255,7 +255,9 @@ describe('el nombre de un integrante vale como apodo', () => {
     const response = await addMember('LUIS')
 
     expect(response.status).toBe(409)
-    expect(await error(response)).toBe('Ya hay un integrante que se llama “LUIS”')
+    expect(await error(response)).toBe(
+      'Ya hay un integrante que se llama “LUIS”',
+    )
   })
 
   it('no se puede cambiar el nombre al de otro integrante o a un apodo ajeno', async () => {

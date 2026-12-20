@@ -236,7 +236,7 @@ Los puntos se suman con botones. El dibujo de segmentos con el dedo (gestos) se 
 - En la lista del historial, cada partida ya enviada muestra un botón "⋯" con la opción "Ver historial" (para cualquier integrante) y, si la persona tiene permiso, "Cancelar partida" o "Restaurar partida".
 - "Ver historial" abre una ventana con todo lo que pasó con la partida, del más antiguo al más reciente: cuándo y quién la registró y cada cancelación o restauración (quién, cuándo y el motivo). Necesita conexión.
 - Al cancelar se puede escribir un motivo, que es opcional (hasta 200 caracteres).
-- Cancelar y restaurar una partida ya enviada necesitan conexión, porque el servidor valida los permisos. Una partida que todavía no se envió se puede cancelar y restaurar sin conexión: queda marcada así en el celular y, cuando hay conexión, sube ya cancelada como cualquier otra (si el servidor no permite la cancelación, queda como diga el servidor).
+- Cancelar y restaurar una partida ya enviada necesitan conexión, porque el servidor valida los permisos. Una partida que todavía no se envió se puede cancelar y restaurar sin conexión: queda marcada así en el celular y, cuando hay conexión, sube ya cancelada como cualquier otra: el servidor la guarda cancelada (con el motivo y en el historial de cambios) en el mismo paso, así nunca queda contando una partida abandonada. Si el servidor ya la tenía sin cancelar, se cancela aparte; si no lo permite, queda como diga el servidor, salvo que no sea una partida terminada válida (empatada o sin llegar al objetivo): esa la cancela siempre quien la registró, porque nunca debió contar.
 - Las partidas anuladas no contarán para las estadísticas ni para los puntos.
 - Las partidas anuladas seguirán apareciendo en el historial del grupo, marcadas como "Cancelada", para que el administrador no pueda ocultar partidas. El texto es neutro: no insinúa trampa, porque una partida se cancela también por errores al contar o al armar los equipos.
 - Si el responsable se equivocó, puede restaurar la partida: vuelve a contar y queda registrado.
@@ -488,6 +488,9 @@ Cada partida tendrá un único anotador responsable para evitar modificaciones s
 - Límite de intentos: 10 contraseñas incorrectas en 15 minutos (al iniciar sesión, cambiar la contraseña o eliminar la cuenta) bloquean ese usuario 15 minutos; 30 desde una misma conexión bloquean esa conexión. Mensaje: "Demasiados intentos. Inténtalo de nuevo en 15 minutos." Como máximo 10 cuentas nuevas por hora desde una misma conexión ("Se crearon demasiadas cuentas desde esta conexión. Inténtalo de nuevo en una hora.").
 - La app y la API se usan siempre por https (http redirige a https) y mandan cabeceras de seguridad (CSP, HSTS, nosniff, sin referrer, sin marcos de otros sitios).
 - Las fotos solo se aceptan como imágenes JPEG, PNG o WebP. Los apodos solo los reciben los integrantes del grupo.
+- El servidor solo acepta partidas terminadas (de grupo o rápidas) en que el ganador llegó al objetivo y el perdedor no; una cancelada mientras se contaba puede estar empatada o sin llegar al objetivo.
+- Todos los días (a las 4:00 de Uruguay) el servidor borra lo vencido: sesiones y enlaces de correo vencidos, intentos fallidos que ya no bloquean y partidas en vivo abandonadas o terminadas hace más de una hora.
+- Las dependencias del proyecto se mantienen sin vulnerabilidades conocidas (`npm audit`).
 
 ## 9. Tecnologías previstas
 

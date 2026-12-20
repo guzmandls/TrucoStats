@@ -102,7 +102,40 @@ describe('syncPendingMatches', () => {
     expect((await loadMatches()).every((item) => !isPending(item))).toBe(true)
   })
 
-  it('una partida cancelada sin conexión sube y se cancela en el servidor', async () => {
+  it('una partida cancelada sube ya cancelada, con el motivo, en un solo pedido', async () => {
+    await saveMatch(
+      match('a', '2026-10-02T10:00:00.000Z', {
+        scores: { nos: 12, ellos: 12 },
+        canceled: {
+          at: '2026-10-02T11:00:00.000Z',
+          by: 'm1',
+          reason: 'Se fue la luz',
+        },
+      }),
+    )
+    const canceled = {
+      at: '2026-10-02T12:00:00.000Z',
+      by: 'm1',
+      reason: 'Se fue la luz',
+    }
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      json({ match: { canceled, createdBy: 'm1' } }, 201),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    expect(await syncPendingMatches()).toBe(1)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(
+      JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string),
+    ).toMatchObject({ canceled: true, cancelReason: 'Se fue la luz' })
+    const [stored] = await loadMatches()
+    expect(isPending(stored)).toBe(false)
+    expect(stored.canceled).toEqual(canceled)
+    expect(stored.createdBy).toBe('m1')
+  })
+
+  it('una partida cancelada que el servidor ya tenía sin cancelar se cancela aparte', async () => {
     await saveMatch(
       match('a', '2026-10-02T10:00:00.000Z', {
         canceled: {

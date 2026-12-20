@@ -109,8 +109,7 @@ export function MemberProfileScreen() {
   const edit = () => navigate('/perfil/editar')
 
   // En un grupo que no está en el servidor, solo se conocen las tuyas.
-  const shown: PersonalState =
-    group && !isMe && !inviteCode ? null : personal
+  const shown: PersonalState = group && !isMe && !inviteCode ? null : personal
 
   // La misma barra mientras se espera y después: no cambia al aparecer la página.
   const header = (

@@ -33,7 +33,14 @@ export interface MatchData {
   canceled?: { at: string; by: string | null; reason: string | null }
 }
 
+// Lo que llega para guardar: la partida y, si se canceló mientras se contaba, el
+// motivo (se guarda ya cancelada, en un solo paso).
+export interface NewMatch extends MatchData {
+  cancelRequested?: { reason: string | null }
+}
+
 const TEAM_SIZE: Record<Modality, number> = { '1v1': 1, '2v2': 2, '3v3': 3 }
+const MAX_REASON_LENGTH = 200
 const MIN_TARGET = 10
 const MAX_TARGET = 100
 const TARGET_STEP = 5
@@ -82,7 +89,7 @@ function parseTeam(value: unknown): Participant[] | null {
 }
 
 // Valida lo que envía la app. Devuelve la partida limpia o un mensaje de error.
-export function parseMatch(body: unknown, groupId: string): MatchData | string {
+export function parseMatch(body: unknown, groupId: string): NewMatch | string {
   if (!isRecord(body)) {
     return 'El cuerpo debe ser un objeto JSON'
   }
@@ -138,6 +145,28 @@ export function parseMatch(body: unknown, groupId: string): MatchData | string {
   ) {
     return 'El ganador debe tener más puntos que el perdedor'
   }
+  // Una partida terminada la gana quien llegó al objetivo, y el otro no llegó
+  // (el contador no deja sumar más una vez alcanzado).
+  if (
+    !abandoned &&
+    (scores[winner] < body.target || scores[loser] >= body.target)
+  ) {
+    return 'El ganador debe llegar al objetivo y el perdedor no'
+  }
+  let reason: string | null = null
+  if (
+    abandoned &&
+    body.cancelReason !== undefined &&
+    body.cancelReason !== null
+  ) {
+    if (
+      typeof body.cancelReason !== 'string' ||
+      body.cancelReason.length > MAX_REASON_LENGTH
+    ) {
+      return `El motivo debe ser texto de hasta ${MAX_REASON_LENGTH} caracteres`
+    }
+    reason = body.cancelReason.trim() === '' ? null : body.cancelReason.trim()
+  }
 
   const rawTeams = isRecord(body.teams) ? body.teams : {}
   const nos = parseTeam(rawTeams.nos)
@@ -175,7 +204,36 @@ export function parseMatch(body: unknown, groupId: string): MatchData | string {
     winner,
     teams: { nos, ellos },
     scores,
+    ...(abandoned ? { cancelRequested: { reason } } : {}),
   }
+}
+
+// Si es una partida terminada como corresponde: el ganador llegó al objetivo y
+// el perdedor no.
+function isFinished(match: MatchData): boolean {
+  const loser = match.winner === 'nos' ? 'ellos' : 'nos'
+  return (
+    match.scores[match.winner] >= match.target &&
+    match.scores[loser] < match.target
+  )
+}
+
+// La cancelación de una partida y su registro en el historial de cambios.
+function cancelStatements(
+  env: Env,
+  matchId: string,
+  userId: string,
+  reason: string | null,
+  now: string,
+) {
+  return [
+    env.DB.prepare(
+      'UPDATE matches SET canceled_at = ?, canceled_by = ?, cancel_reason = ? WHERE id = ?',
+    ).bind(now, userId, reason, matchId),
+    env.DB.prepare(
+      'INSERT INTO match_events (match_id, action, user_id, reason, created_at) VALUES (?, ?, ?, ?, ?)',
+    ).bind(matchId, 'cancel', userId, reason, now),
+  ]
 }
 
 interface MatchRow {
@@ -301,12 +359,35 @@ export async function createMatch(
     return errorResponse(match, 400)
   }
 
-  // Si la app reintenta una partida ya guardada, se devuelve la existente.
+  // Si la app reintenta una partida ya guardada, se devuelve la existente. Si
+  // venía cancelada y quedó sin cancelar (se cortó la conexión entre la partida
+  // y su cancelación, antes de que el servidor guardara las dos juntas), quien
+  // la registró completa su pedido original, aunque haya pasado el plazo. Solo
+  // si no es una partida terminada válida (empatada o sin llegar al objetivo):
+  // esa nunca debió contar. Una terminada sigue las reglas de siempre.
   const existing = await loadMatch(match.id, env)
   if (existing) {
-    return existing.groupId === groupId
-      ? json({ match: existing })
-      : errorResponse('Ya existe una partida con ese id', 409)
+    if (existing.groupId !== groupId) {
+      return errorResponse('Ya existe una partida con ese id', 409)
+    }
+    if (
+      match.cancelRequested &&
+      !existing.canceled &&
+      existing.createdBy === access.membership.memberId &&
+      !isFinished(existing)
+    ) {
+      await env.DB.batch(
+        cancelStatements(
+          env,
+          match.id,
+          access.userId,
+          match.cancelRequested.reason,
+          new Date().toISOString(),
+        ),
+      )
+      return json({ match: await loadMatch(match.id, env) })
+    }
+    return json({ match: existing })
   }
 
   const everyone = [...match.teams.nos, ...match.teams.ellos]
@@ -348,7 +429,9 @@ export async function createMatch(
     ),
   )
 
-  // batch guarda la partida y sus jugadores juntos: o todo o nada.
+  // batch guarda la partida, sus jugadores y (si se canceló mientras se contaba)
+  // su cancelación juntos: o todo o nada.
+  const now = new Date().toISOString()
   try {
     await env.DB.batch([
       env.DB.prepare(
@@ -365,15 +448,25 @@ export async function createMatch(
         match.scores.nos,
         match.scores.ellos,
         access.userId,
-        new Date().toISOString(),
+        now,
       ),
       ...players,
+      ...(match.cancelRequested
+        ? cancelStatements(
+            env,
+            match.id,
+            access.userId,
+            match.cancelRequested.reason,
+            now,
+          )
+        : []),
     ])
   } catch {
     return errorResponse('Ya existe una partida con ese id', 409)
   }
 
-  return json({ match }, 201)
+  // Se devuelve tal como quedó (quién la registró, cuándo y si está cancelada).
+  return json({ match: await loadMatch(match.id, env) }, 201)
 }
 
 export async function listMatches(
@@ -413,11 +506,19 @@ export async function listMatches(
     .bind(groupId)
     .all<PlayerRow>()
 
+  // Los jugadores se agrupan por partida en una sola pasada (buscarlos en toda
+  // la lista para cada partida se vuelve lento a medida que crece el historial).
+  const playersByMatch = new Map<string, PlayerRow[]>()
+  for (const player of players) {
+    const list = playersByMatch.get(player.match_id)
+    if (list) {
+      list.push(player)
+    } else {
+      playersByMatch.set(player.match_id, [player])
+    }
+  }
   const matches = rows.map((row) =>
-    toMatch(
-      row,
-      players.filter((player) => player.match_id === row.id),
-    ),
+    toMatch(row, playersByMatch.get(row.id) ?? []),
   )
   return json({ matches }, 200, { etag: tag })
 }

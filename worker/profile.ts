@@ -92,9 +92,7 @@ async function memberMatches(
     )
     const asAlias = own
       ? undefined
-      : rows.find(
-          (row) => row.is_guest === 1 && isMine(row.name),
-        )
+      : rows.find((row) => row.is_guest === 1 && isMine(row.name))
     const seat = own ?? asAlias
     if (seat) {
       played.push({

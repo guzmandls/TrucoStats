@@ -117,15 +117,21 @@ async function syncOnce(): Promise<number> {
       const inviteCode = await inviteCodeOf(group)
       for (const match of pending.filter((item) => item.groupId === groupId)) {
         try {
-          await sendMatch(inviteCode, match)
-          // Si se canceló sin conexión, la cancelación sube junto con la partida:
-          // llega como cualquier otra, ya cancelada. Si falla por falta de
-          // conexión, la partida sigue pendiente y se vuelve a intentar.
+          const remote = await sendMatch(inviteCode, match)
+          // Si se canceló mientras se contaba, el servidor la guarda ya
+          // cancelada, en el mismo paso. Solo si no lo hizo (una partida que ya
+          // estaba en el servidor) se pide la cancelación aparte; si eso falla por
+          // falta de conexión, la partida sigue pendiente y se vuelve a intentar.
           let confirmed: Match = {
             ...match,
             syncedAt: new Date().toISOString(),
+            ...(remote.createdBy ? { createdBy: remote.createdBy } : {}),
+            ...(remote.registeredAt
+              ? { registeredAt: remote.registeredAt }
+              : {}),
+            ...(remote.canceled ? { canceled: remote.canceled } : {}),
           }
-          if (match.canceled) {
+          if (match.canceled && !remote.canceled) {
             confirmed = await cancelAfterSend(inviteCode, confirmed)
           }
           await saveMatch(confirmed)
