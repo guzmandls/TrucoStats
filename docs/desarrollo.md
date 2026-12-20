@@ -225,6 +225,7 @@ docs/           requisitos, este diario y pendientes
 - **Operaciones en dos pasos:** una partida cancelada sin conexión se envía y después se cancela en el servidor. Como enviar es idempotente, si falla el segundo paso se reintenta todo sin riesgo.
 - **Borrados pendientes:** una partida rápida eliminada sin conexión se borra del celular enseguida y queda anotada para borrarla del servidor cuando vuelva la conexión; mientras tanto, al traer las de la cuenta no reaparece.
 - **Fuente de verdad:** con sesión iniciada, el servidor dice qué integrante es cada cuenta. Lo que quedó guardado en el celular de otra sesión no vale.
+- **Validar antes de guardar en el celular:** lo que se guarda sin conexión y se envía después (como un grupo nuevo) se valida en el formulario. Si lo rechazara el servidor más tarde, ya no habría a quién avisarle y quedaría sin enviar.
 - **Los fallos se muestran:** una operación que falla en silencio es peor que una que avisa. El grupo muestra por qué no se enviaron las partidas, con "Reintentar".
 
 ## Correo
@@ -261,7 +262,7 @@ docs/           requisitos, este diario y pendientes
 - **Offline-first:** contar una partida nunca depende de la conexión.
 - **Cloudflare** (Workers + D1): gratis, rápido y con servidor y base en el mismo lugar.
 - **Polling** en vez de conexiones abiertas para las partidas en vivo: más simple y alcanza.
-- **Los apodos se aplican al leer** las partidas y no al guardarlas: quitar un apodo deja todo como estaba.
+- **Los apodos se aplican al leer** las partidas y no al guardarlas: quitar un apodo deja todo como estaba. El nombre de cada integrante vale como un apodo más, así quien jugó como invitado conserva sus partidas al entrar al grupo con ese nombre. Por eso nombres y apodos no pueden repetirse dentro de un grupo: si no, cualquiera podría quedarse con las partidas de otro.
 - **Cancelar en vez de borrar** partidas de grupo, con historial de cambios, para que nadie pueda ocultar resultados. Las partidas rápidas, en cambio, se borran del todo: son de una sola persona.
 - **Disparadores** para la versión del grupo, para que ningún cambio se escape.
 - Se descartó el **dibujo con gestos** en el contador: los botones alcanzan.
