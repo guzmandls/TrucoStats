@@ -7,9 +7,16 @@ export function normalizeName(value: string): string {
   return value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 }
 
-// De qué integrante es cada apodo del grupo.
+// De qué integrante es cada nombre con el que pudieron anotarlo como invitado:
+// su nombre en el grupo y sus apodos. Así, al agregar al grupo a alguien que
+// jugó como invitado con ese mismo nombre, sus partidas anteriores le cuentan
+// sin escribir apodos. Los apodos van después: si un nombre coincide con el
+// apodo de otro integrante, manda el apodo, que se eligió a propósito.
 function aliasOwners(group: Group): Map<string, { id: string; name: string }> {
   const owners = new Map<string, { id: string; name: string }>()
+  for (const member of group.members) {
+    owners.set(normalizeName(member.name), { id: member.id, name: member.name })
+  }
   for (const member of group.members) {
     for (const alias of member.aliases ?? []) {
       owners.set(normalizeName(alias), { id: member.id, name: member.name })
@@ -19,7 +26,7 @@ function aliasOwners(group: Group): Map<string, { id: string; name: string }> {
 }
 
 // La partida tal como cuenta para las estadísticas y los puntos del grupo: un
-// invitado cuyo nombre es un apodo de un integrante pasa a ser ese integrante, y
+// invitado con el nombre o un apodo de un integrante pasa a ser ese integrante, y
 // los demás invitados se quitan (no suman ni restan puntos; la partida cuenta
 // como si la jugaran solo los integrantes). El historial sigue mostrando a todos
 // con el nombre con el que los anotaron.

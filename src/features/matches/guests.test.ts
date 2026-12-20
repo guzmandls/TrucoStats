@@ -98,6 +98,44 @@ describe('forStats', () => {
     ])
   })
 
+  it('un invitado con el nombre de un integrante cuenta para ese integrante, sin apodos', () => {
+    // Pedro jugó como invitado ("pedró") antes de que lo agregaran al grupo.
+    const before = match(
+      'p1',
+      [
+        { id: 'm1', name: 'Juan' },
+        { id: 'x1', name: ' pedró', guest: true },
+      ],
+      [{ id: 'm3', name: 'Luis' }],
+    )
+
+    const [result] = forStats(group, [before])
+
+    expect(result.teams.nos).toEqual([
+      { id: 'm1', name: 'Juan' },
+      { id: 'm2', name: 'Pedro' },
+    ])
+  })
+
+  it('si un nombre es apodo de otro integrante, manda el apodo', () => {
+    const renamed: Group = {
+      ...group,
+      members: [
+        { id: 'm1', name: 'Juan', aliases: ['Pepe'] },
+        { id: 'm2', name: 'Pepe' },
+      ],
+    }
+    const old = match(
+      'p1',
+      [{ id: 'x1', name: 'Pepe', guest: true }],
+      [{ id: 'm3', name: 'Luis' }],
+    )
+
+    const [result] = forStats(renamed, [old])
+
+    expect(result.teams.nos).toEqual([{ id: 'm1', name: 'Juan' }])
+  })
+
   it('si el integrante ya juega esa partida, el invitado con su apodo es otra persona', () => {
     const both = match(
       'p1',
