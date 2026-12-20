@@ -80,20 +80,27 @@ export async function joinRemoteGroup(
 export async function sendMatch(
   inviteCode: string,
   match: Match,
-): Promise<void> {
-  await postJson(`/api/grupos/${inviteCode}/partidas`, {
-    id: match.id,
-    type: match.type,
-    modality: match.modality,
-    playedAt: match.playedAt,
-    durationSeconds: match.durationSeconds,
-    target: match.target,
-    winner: match.winner,
-    teams: match.teams,
-    scores: match.scores,
-    // Avisa que se canceló mientras se contaba (puede estar empatada).
-    ...(match.canceled ? { canceled: true } : {}),
-  })
+): Promise<Match> {
+  const response = await postJson<{ match: Match }>(
+    `/api/grupos/${inviteCode}/partidas`,
+    {
+      id: match.id,
+      type: match.type,
+      modality: match.modality,
+      playedAt: match.playedAt,
+      durationSeconds: match.durationSeconds,
+      target: match.target,
+      winner: match.winner,
+      teams: match.teams,
+      scores: match.scores,
+      // Avisa que se canceló mientras se contaba (puede estar empatada): el
+      // servidor la guarda ya cancelada, con el motivo.
+      ...(match.canceled
+        ? { canceled: true, cancelReason: match.canceled.reason }
+        : {}),
+    },
+  )
+  return response.match
 }
 
 // Sube o quita (null) la foto de un integrante.

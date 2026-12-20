@@ -59,7 +59,13 @@ describe('POST /api/grupos/:código/partidas', () => {
     const body = (await response.json()) as { match: unknown }
 
     expect(response.status).toBe(201)
-    expect(body.match).toEqual({ ...buildMatch(), groupId: 'g1' })
+    // Vuelve tal como quedó: con quién la registró y cuándo.
+    expect(body.match).toEqual({
+      ...buildMatch(),
+      groupId: 'g1',
+      createdBy: expect.any(String),
+      registeredAt: expect.any(String),
+    })
   })
 
   it('acepta una duración nula', async () => {
@@ -142,6 +148,18 @@ describe('POST /api/grupos/:código/partidas', () => {
     ['con ganador que no tiene más puntos', { winner: 'ellos' }],
     ['con ganador inválido', { winner: 'empate' }],
     [
+      'en que el ganador no llegó al objetivo',
+      { scores: { nos: 25, ellos: 21 } },
+    ],
+    [
+      'en que el perdedor también llegó al objetivo',
+      { scores: { nos: 31, ellos: 30 } },
+    ],
+    [
+      'cancelada con un motivo demasiado largo',
+      { canceled: true, cancelReason: 'a'.repeat(201) },
+    ],
+    [
       'con equipos de otro tamaño que la modalidad',
       { teams: { nos: [juan], ellos: [luis, ana] } },
     ],
@@ -165,6 +183,72 @@ describe('POST /api/grupos/:código/partidas', () => {
     )
 
     expect(response.status).toBe(201)
+  })
+
+  it('una cancelada mientras se contaba se guarda ya cancelada, con motivo y en el historial de cambios', async () => {
+    const response = await post(
+      `/api/grupos/${code}/partidas`,
+      buildMatch({
+        scores: { nos: 12, ellos: 12 },
+        canceled: true,
+        cancelReason: ' Se fue la luz ',
+      }),
+    )
+    const body = (await response.json()) as {
+      match: { canceled?: { by: string | null; reason: string | null } }
+    }
+
+    expect(response.status).toBe(201)
+    expect(body.match.canceled).toMatchObject({
+      by: 'm1',
+      reason: 'Se fue la luz',
+    })
+    const events = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM match_events WHERE match_id = 'p1' AND action = 'cancel'",
+    ).first<{ n: number }>()
+    expect(events?.n).toBe(1)
+  })
+
+  it('si la partida ya estaba sin cancelar, quien la registró la cancela al reenviarla aunque haya pasado el plazo', async () => {
+    // Una abandonada (12 a 10) que llegó sin cancelar: antes el servidor recibía
+    // la cancelación aparte. Registrada hace mucho: ya pasó la hora de plazo.
+    const abandoned = buildMatch({
+      scores: { nos: 12, ellos: 10 },
+      canceled: true,
+    })
+    await post(`/api/grupos/${code}/partidas`, abandoned)
+    await env.DB.prepare(
+      "UPDATE matches SET canceled_at = NULL, canceled_by = NULL, registered_at = '2020-01-01T00:00:00.000Z' WHERE id = 'p1'",
+    ).run()
+    await env.DB.prepare('DELETE FROM match_events').run()
+
+    const again = await post(`/api/grupos/${code}/partidas`, abandoned)
+    const body = (await again.json()) as { match: { canceled?: unknown } }
+
+    expect(again.status).toBe(200)
+    expect(body.match.canceled).toBeDefined()
+    // Reenviarla otra vez no la vuelve a cancelar.
+    await post(`/api/grupos/${code}/partidas`, abandoned)
+    const events = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM match_events WHERE match_id = 'p1'",
+    ).first<{ n: number }>()
+    expect(events?.n).toBe(1)
+  })
+
+  it('reenviar como cancelada una partida terminada no la cancela (no saltea el plazo)', async () => {
+    await post(`/api/grupos/${code}/partidas`, buildMatch())
+    await env.DB.prepare(
+      "UPDATE matches SET registered_at = '2020-01-01T00:00:00.000Z' WHERE id = 'p1'",
+    ).run()
+
+    const again = await post(
+      `/api/grupos/${code}/partidas`,
+      buildMatch({ canceled: true }),
+    )
+    const body = (await again.json()) as { match: { canceled?: unknown } }
+
+    expect(again.status).toBe(200)
+    expect(body.match.canceled).toBeUndefined()
   })
 
   it('una partida cancelada tampoco puede tener un ganador con menos puntos', async () => {
