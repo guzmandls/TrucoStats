@@ -74,6 +74,26 @@ describe('partidas rápidas en la cuenta (app)', () => {
     expect((await loadMatches())[0].syncedAt).toBeDefined()
   })
 
+  it('si el servidor rechaza una, sigue con las demás y la rechazada queda en el celular', async () => {
+    await saveMatch(quick('r1', { playedAt: '2026-10-20T20:00:00.000Z' }))
+    await saveMatch(quick('r2', { playedAt: '2026-10-21T20:00:00.000Z' }))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_path: string, init: RequestInit = {}) => {
+        const { id } = JSON.parse(init.body as string) as { id: string }
+        return id === 'r1'
+          ? new Response(JSON.stringify({ error: 'inválida' }), { status: 400 })
+          : new Response(JSON.stringify({ ok: true }), { status: 200 })
+      }),
+    )
+
+    await syncQuickMatches()
+
+    const stored = new Map((await loadMatches()).map((m) => [m.id, m]))
+    expect(stored.get('r1')?.syncedAt).toBeUndefined()
+    expect(stored.get('r2')?.syncedAt).toBeDefined()
+  })
+
   it('sin cuenta no sube nada', async () => {
     clearSession()
     await saveMatch(quick('r1'))
