@@ -1,3 +1,4 @@
+import { cleanup } from './cleanup'
 import { appManifest, inviteManifest } from './manifest'
 import { updateMyAvatar } from './accountAvatar'
 import { memberProfile } from './profile'
@@ -310,5 +311,14 @@ export default {
     }
 
     return errorResponse('No encontrado', 404)
+  },
+
+  // Lo ejecuta Cloudflare solo, según el horario de "triggers" en wrangler.jsonc.
+  async scheduled(
+    _controller: ScheduledController,
+    env: Env,
+    ctx: ExecutionContext,
+  ): Promise<void> {
+    ctx.waitUntil(cleanup(env))
   },
 }
