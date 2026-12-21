@@ -189,13 +189,16 @@
   }
 }
 
-/* El objetivo: un sello chico sobre la línea del medio. */
+/* El objetivo: un sello chico en el cruce de la línea del medio con la línea
+   de arriba del marcador. */
 .target {
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: calc(var(--space-2) * -1 - var(--space-1));
-  transform: translateX(-50%);
+  /* Centrado sobre la línea crema que separa la barra de arriba del marcador,
+     justo donde empieza la línea del medio. */
+  top: calc(var(--rule-width) / -2);
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: baseline;
   gap: 3px;

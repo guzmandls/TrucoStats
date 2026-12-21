@@ -1,20 +1,28 @@
+/* La lista llega a los bordes de la pantalla y arranca pegada a la barra de
+   arriba: un renglón por integrante, separados por líneas finas. A la derecha,
+   las flechas forman una columna negra continua que baja desde la barra. */
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0;
 }
 
-/* Cada participante es una tarjeta: avatar, nombre (y escudo si es
-   administrador) sobre crema, el menú de opciones (solo para administradores) y,
-   a la derecha, un bloque negro con la flecha. No lleva overflow oculto porque
-   el menú se despliega fuera de la tarjeta. */
+/* Cada participante es un renglón: avatar, nombre (y escudo si es
+   administrador), el menú de opciones (solo para administradores) y, a la
+   derecha, el bloque negro con la flecha que abre su perfil. No lleva overflow
+   oculto porque el menú se despliega fuera del renglón. */
 .member {
   display: flex;
   align-items: stretch;
-  border: var(--border-width) solid var(--ink);
-  border-radius: var(--radius);
+  min-height: 76px;
+  border-bottom: var(--hairline-width) solid var(--line-thin);
   background: var(--paper);
   color: var(--ink);
+  transition: background-color var(--duration-fast) ease;
+}
+
+.member:has(.main:active, .go:active) {
+  background: var(--line);
 }
 
 .main {
@@ -27,15 +35,14 @@
   text-decoration: none;
 }
 
-.main:active,
-.go:active {
-  opacity: 0.75;
-}
-
 .main:focus-visible,
 .go:focus-visible {
   outline: var(--border-width) solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+
+.go:focus-visible {
+  outline-color: var(--paper);
 }
 
 .memberText {
@@ -43,7 +50,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--space-3) 0 var(--space-4);
+  gap: 2px;
+  padding: 0 var(--space-2) 0 var(--space-4);
 }
 
 .memberName {
@@ -53,6 +61,7 @@
   white-space: nowrap;
   font-size: var(--text-xl);
   font-weight: 700;
+  line-height: 1.1;
   letter-spacing: var(--tracking-tight);
 }
 
@@ -75,21 +84,28 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  padding: 0 var(--space-3) 0 var(--space-2);
+  padding: 0 var(--space-2);
 }
 
+/* El bloque negro de la flecha. Tapa la línea fina del renglón con una crema,
+   así la columna negra queda dividida igual que la lista. */
 .go {
   flex: 0 0 56px;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: calc(var(--hairline-width) * -1);
+  border-bottom: var(--hairline-width) solid var(--line-paper);
   background: var(--ink);
   color: var(--paper);
-  border-radius: 0 calc(var(--radius) - var(--border-width))
-    calc(var(--radius) - var(--border-width)) 0;
+  transition: background-color var(--duration-fast) ease;
 }
 
-/* El botón de opciones va centrado en la tarjeta y su menú es más ancho para
+.go:active {
+  background: color-mix(in srgb, var(--ink) 85%, var(--paper));
+}
+
+/* El botón de opciones va centrado en el renglón y su menú es más ancho para
    que las opciones no se partan en dos líneas. */
 .menu > * {
   align-self: center;
