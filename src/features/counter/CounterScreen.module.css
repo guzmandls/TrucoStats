@@ -189,27 +189,25 @@
   }
 }
 
-/* El objetivo: un sello chico en el cruce de la línea del medio con la línea
-   de arriba del marcador. */
+/* El objetivo cuelga de la línea crema de arriba del marcador, justo donde
+   empieza la línea del medio: es una lengüeta de esa misma línea (mismo color,
+   pegada a ella), no un recuadro suelto. */
 .target {
   position: absolute;
   z-index: 1;
+  top: 0;
   left: 50%;
-  /* Centrado sobre la línea crema que separa la barra de arriba del marcador,
-     justo donde empieza la línea del medio. */
-  top: calc(var(--rule-width) / -2);
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   display: flex;
   align-items: baseline;
   gap: 3px;
-  padding: 2px var(--space-2);
-  border: var(--hairline-width) solid var(--ink);
-  border-radius: var(--radius-sm);
+  padding: 1px var(--space-3) var(--space-1);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: var(--text-md);
-  font-weight: 600;
+  font-size: var(--text-lg);
+  font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }

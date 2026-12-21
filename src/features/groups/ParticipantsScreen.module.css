@@ -1,6 +1,5 @@
-/* La lista llega a los bordes de la pantalla y arranca pegada a la barra de
-   arriba: un renglón por integrante, separados por líneas finas. A la derecha,
-   las flechas forman una columna negra continua que baja desde la barra. */
+/* La lista llega a los bordes de la pantalla: un renglón por integrante,
+   separados por líneas de tinta marcadas. */
 .list {
   display: flex;
   flex-direction: column;
@@ -9,13 +8,13 @@
 
 /* Cada participante es un renglón: avatar, nombre (y escudo si es
    administrador), el menú de opciones (solo para administradores) y, a la
-   derecha, el bloque negro con la flecha que abre su perfil. No lleva overflow
+   derecha, un bloque negro propio con la flecha que abre su perfil. No lleva overflow
    oculto porque el menú se despliega fuera del renglón. */
 .member {
   display: flex;
   align-items: stretch;
   min-height: 76px;
-  border-bottom: var(--hairline-width) solid var(--line-thin);
+  border-bottom: var(--border-width) solid var(--ink);
   background: var(--paper);
   color: var(--ink);
   transition: background-color var(--duration-fast) ease;
@@ -87,22 +86,25 @@
   padding: 0 var(--space-2);
 }
 
-/* El bloque negro de la flecha. Tapa la línea fina del renglón con una crema,
-   así la columna negra queda dividida igual que la lista. */
+/* La flecha va en un bloque negro con margen, separado del renglón de arriba y
+   del de abajo: se ve claro a quién se entra. */
 .go {
-  flex: 0 0 56px;
+  flex: 0 0 auto;
+  align-self: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: calc(var(--hairline-width) * -1);
-  border-bottom: var(--hairline-width) solid var(--line-paper);
+  width: 48px;
+  height: 48px;
+  margin-right: var(--space-4);
+  border-radius: var(--radius);
   background: var(--ink);
   color: var(--paper);
-  transition: background-color var(--duration-fast) ease;
+  transition: transform var(--duration-fast) ease;
 }
 
 .go:active {
-  background: color-mix(in srgb, var(--ink) 85%, var(--paper));
+  transform: scale(0.94);
 }
 
 /* El botón de opciones va centrado en el renglón y su menú es más ancho para

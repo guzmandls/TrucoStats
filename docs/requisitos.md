@@ -224,7 +224,7 @@ Dibujar los segmentos con el dedo sigue descartado: los cuadrados se dibujan sol
 ### 4.4. Distribución visual del contador
 
 - Arriba, la barra negra con Volver, el cronómetro y el menú (hamburguesa) con las mismas opciones que la pantalla principal, más "Instrucciones de uso" y el cambio del puntaje de victoria.
-- Debajo, el marcador: una banda negra dividida al medio con el nombre de cada equipo en versalitas y su puntaje en números grandes. La línea del medio del marcador va de la barra de arriba a la hoja. El objetivo ("a 30") va en un sello chico justo en el cruce de esa línea con la línea crema que separa la barra de arriba del marcador.
+- Debajo, el marcador: una banda negra dividida al medio con el nombre de cada equipo en versalitas y su puntaje en números grandes. La línea del medio del marcador va de la barra de arriba a la hoja. El objetivo ("a 30") cuelga de la línea crema que separa la barra de arriba del marcador, justo donde empieza la línea del medio: es una lengüeta crema pegada a esa línea (no un recuadro suelto).
 - Debajo, la hoja: dos mitades verticales separadas por una línea fina, la izquierda para "Nosotros" y la derecha para "Ellos". Ocupa todo el alto disponible.
 - Abajo, la barra fija negra con el botón N | E y los dos Deshacer. La línea que divide la hoja termina donde empieza la barra: en la barra, la división solo aparece dentro del botón N | E.
 - Ninguna línea termina en el aire: cada línea llega a otra línea, a un borde o a otra zona.
@@ -661,7 +661,7 @@ Todo elemento que se toca mide al menos 44px de alto y de ancho (`--tap-min`).
 - Las pantallas de estadísticas (estadísticas del grupo y perfil) van de borde a borde: las pestañas y las secciones ocupan todo el ancho, y cada sección se titula con una banda negra.
 - Las cifras principales (victorias, jugadas, partidas, promedio) van en columnas sobre el papel, con el número grande en tinta y la etiqueta en versalitas debajo, separadas por líneas finas.
 - El perfil se arma así: arriba, la foto y el anillo del porcentaje de victorias lado a lado; debajo, las cifras de victorias y jugadas entre una línea fina y la primera banda negra; las derrotas van en la lista de abajo.
-- Los participantes son renglones de borde a borde, separados por líneas finas, que arrancan pegados a la barra de arriba: avatar, nombre (en la letra de los títulos) y opciones sobre el papel, y la flecha ">" en un bloque negro a la derecha. Los bloques negros forman una columna continua, dividida por líneas finas crema.
+- Los participantes son renglones de borde a borde separados por líneas de tinta marcadas (2 px): avatar, nombre (en la letra de los títulos) y opciones sobre el papel, y a la derecha la flecha ">" en un bloque negro propio, con margen, para que se vea claro a quién se entra.
 - Las pestañas ocupan todo el ancho sobre la banda negra: la activa es una lengüeta de papel unida al contenido; las demás, texto gris sobre negro.
 - En el podio los escalones son bloques de tinta con el puesto en números grandes, apoyados sobre una línea de tinta.
 - En el ranking el puesto va en números grandes (sin recuadro); los puntos, en números grandes a la derecha.
