@@ -10,6 +10,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deleteMatch, loadMatches, saveMatch } from '../matches/matchesStorage'
 import type { Match } from '../matches/types'
+import { CanceledMatchesScreen } from './CanceledMatchesScreen'
 import { GroupScreen } from './GroupScreen'
 import { deleteGroup, loadGroups, saveGroup } from './groupsStorage'
 import { clearMembership } from './membership'
@@ -74,16 +75,28 @@ function stubServer(action: (url: string, body: unknown) => Response) {
   return fetchMock
 }
 
-function renderGroup() {
+function renderGroup(path = '/grupo/g1') {
   return render(
-    <MemoryRouter initialEntries={['/grupo/g1']}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/grupo/:id" element={<GroupScreen />} />
+        <Route
+          path="/grupo/:id/canceladas"
+          element={<CanceledMatchesScreen />}
+        />
         <Route path="/" element={<div>inicio</div>} />
       </Routes>
     </MemoryRouter>,
   )
 }
+
+function renderCanceled() {
+  return renderGroup('/grupo/g1/canceladas')
+}
+
+const canceledBy = (reason: string | null = null) => ({
+  canceled: { at: new Date().toISOString(), by: 'm1', reason },
+})
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -253,14 +266,23 @@ describe('cancelar y restaurar partidas', () => {
       }),
     )
 
-    expect(await screen.findByText(/Cancelada/)).toBeInTheDocument()
-    expect(screen.getByText('Motivo: Error al contar')).toBeInTheDocument()
+    // Sale del historial (que muestra solo las válidas)...
+    expect(
+      await screen.findByText('Todavía no hay partidas'),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalled()
     const [stored] = await loadMatches()
     expect(stored.canceled?.reason).toBe('Error al contar')
-    // Sigue en el historial y se puede restaurar.
-    expect(screen.getAllByTestId('partida')).toHaveLength(1)
+    // ...y queda en "Canceladas", con su motivo, desde donde se puede restaurar.
+    fireEvent.click(screen.getByRole('button', { name: 'Menú' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Canceladas' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Partidas canceladas' }),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText('Motivo: Error al contar'),
+    ).toBeInTheDocument()
     fireEvent.click(
       screen.getByRole('button', { name: 'Opciones de la partida' }),
     )
@@ -288,7 +310,9 @@ describe('cancelar y restaurar partidas', () => {
       }),
     )
 
-    expect(await screen.findByText('Motivo: Mal cargada')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Todavía no hay partidas'),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     const [stored] = await loadMatches()
     expect(stored.canceled?.reason).toBe('Mal cargada')
@@ -311,7 +335,7 @@ describe('cancelar y restaurar partidas', () => {
       'fetch',
       vi.fn(() => Promise.reject(new TypeError('sin red'))),
     )
-    renderGroup()
+    renderCanceled()
 
     fireEvent.click(
       await screen.findByRole('button', { name: 'Opciones de la partida' }),
@@ -327,6 +351,9 @@ describe('cancelar y restaurar partidas', () => {
       const [stored] = await loadMatches()
       expect(stored.canceled).toBeUndefined()
     })
+    expect(
+      await screen.findByText('No hay partidas canceladas'),
+    ).toBeInTheDocument()
   })
 
   it('una partida cancelada no cuenta para los puntos', async () => {
@@ -343,12 +370,14 @@ describe('cancelar y restaurar partidas', () => {
     stubServer(() => json({}))
     renderGroup()
 
-    await screen.findByTestId('partida')
-    // La partida cancelada no cuenta: quedan los puntos de inicio.
+    // Tampoco está en el historial, y no cuenta: quedan los puntos de inicio.
+    expect(
+      await screen.findByText('Todavía no hay partidas'),
+    ).toBeInTheDocument()
     expect(screen.getByText(`${START_POINTS} Pts`)).toBeInTheDocument()
   })
 
-  it('restaura una partida cancelada', async () => {
+  it('restaura una partida cancelada desde "Partidas canceladas"', async () => {
     await saveMatch(
       buildMatch('p1', {
         canceled: { at: '2026-03-06T10:00:00.000Z', by: 'm1', reason: 'x' },
@@ -358,7 +387,7 @@ describe('cancelar y restaurar partidas', () => {
       expect(url).toBe(`/api/grupos/${CODE}/partidas/p1/restaurar`)
       return json({ match: buildMatch('p1') })
     })
-    renderGroup()
+    renderCanceled()
 
     fireEvent.click(
       await screen.findByRole('button', { name: 'Opciones de la partida' }),
@@ -370,9 +399,10 @@ describe('cancelar y restaurar partidas', () => {
       }),
     )
 
-    await waitFor(() =>
-      expect(screen.queryByText(/Cancelada/)).not.toBeInTheDocument(),
-    )
+    // Sale de las canceladas (vuelve al historial).
+    expect(
+      await screen.findByText('No hay partidas canceladas'),
+    ).toBeInTheDocument()
     const [stored] = await loadMatches()
     expect(stored.canceled).toBeUndefined()
   })
@@ -438,24 +468,67 @@ describe('cancelar y restaurar partidas', () => {
     expect((await loadMatches())[0].canceled).toBeUndefined()
   })
 
-  it('las canceladas se encuentran buscando "cancelada"', async () => {
+  it('el historial muestra solo las válidas, y las canceladas solo en su pantalla', async () => {
     await saveMatch(buildMatch('p1'))
     await saveMatch(
+      buildMatch('p2', { scores: { nos: 30, ellos: 5 }, ...canceledBy() }),
+    )
+    stubServer(() => json({}))
+    const { unmount } = renderGroup()
+
+    expect(await screen.findAllByTestId('partida')).toHaveLength(1)
+    expect(screen.getByText('12')).toBeInTheDocument()
+    expect(screen.queryByText('Cancelada')).not.toBeInTheDocument()
+    unmount()
+
+    renderCanceled()
+    expect(await screen.findAllByTestId('partida')).toHaveLength(1)
+    expect(screen.getByText('5')).toBeInTheDocument()
+    expect(screen.getByText('Cancelada')).toBeInTheDocument()
+  })
+
+  it('en "Partidas canceladas" se puede buscar', async () => {
+    await saveMatch(buildMatch('p1', { ...canceledBy('Mal anotada') }))
+    await saveMatch(
       buildMatch('p2', {
-        scores: { nos: 30, ellos: 5 },
-        canceled: { at: '2026-03-06T10:00:00.000Z', by: 'm1', reason: null },
+        teams: {
+          nos: [{ id: 'm1', name: 'Juan' }],
+          ellos: [{ id: 'm3', name: 'Luis' }],
+        },
+        ...canceledBy(),
       }),
     )
     stubServer(() => json({}))
-    renderGroup()
+    renderCanceled()
 
-    await screen.findAllByTestId('partida')
-    fireEvent.click(screen.getByRole('button', { name: 'Menú' }))
+    expect(await screen.findAllByTestId('partida')).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'Búsqueda' }))
     fireEvent.change(screen.getByLabelText('Buscar en el historial'), {
-      target: { value: 'cancelada' },
+      target: { value: 'Pedro' },
     })
-
     expect(screen.getAllByTestId('partida')).toHaveLength(1)
+
+    fireEvent.change(screen.getByLabelText('Buscar en el historial'), {
+      target: { value: 'nadie' },
+    })
+    expect(
+      screen.getByText('Ninguna partida coincide con la búsqueda'),
+    ).toBeInTheDocument()
+
+    // Cerrar la búsqueda vuelve a mostrar todas.
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Cerrar búsqueda' })[0],
+    )
+    expect(screen.getAllByTestId('partida')).toHaveLength(2)
+  })
+
+  it('sin canceladas lo dice', async () => {
+    await saveMatch(buildMatch('p1'))
+    stubServer(() => json({}))
+    renderCanceled()
+
+    expect(
+      await screen.findByText('No hay partidas canceladas'),
+    ).toBeInTheDocument()
   })
 })
