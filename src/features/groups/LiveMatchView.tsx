@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { BackIcon, PauseIcon } from '../../components/Icons'
 import {
   Button,
@@ -52,7 +52,6 @@ export function LiveMatchView({
   canceledAction,
   canceledNote,
 }: LiveMatchViewProps) {
-  const drawingRef = useRef<HTMLDivElement>(null)
   const [now, setNow] = useState(() => Date.now())
   // Para poder cerrar el cartel de final y seguir viendo el marcador.
   const [noticeClosed, setNoticeClosed] = useState(false)
@@ -64,12 +63,6 @@ export function LiveMatchView({
 
   const nos = live?.state.scores.nos ?? 0
   const ellos = live?.state.scores.ellos ?? 0
-  useEffect(() => {
-    const element = drawingRef.current
-    if (element) {
-      element.scrollTop = element.scrollHeight
-    }
-  }, [nos, ellos])
 
   const header = (center?: ReactNode) => (
     <PageHeader
@@ -126,19 +119,28 @@ export function LiveMatchView({
         </span>,
       )}
 
-      <div className={counterStyles.namesRow}>
-        <div className={counterStyles.teamHead}>
-          <h2 className={counterStyles.name}>{teamName('nos')}</h2>
-          <span className={counterStyles.score} data-testid="live-score-nos">
-            {nos}
-          </span>
-        </div>
-        <div className={counterStyles.teamHead}>
-          <h2 className={counterStyles.name}>{teamName('ellos')}</h2>
-          <span className={counterStyles.score} data-testid="live-score-ellos">
-            {ellos}
-          </span>
-        </div>
+      <div className={counterStyles.scoreboard}>
+        {(['nos', 'ellos'] as const).map((side) => (
+          <div key={side} className={counterStyles.teamHead}>
+            <h2 className={counterStyles.name}>{teamName(side)}</h2>
+            <span className={counterStyles.scoreLine}>
+              <span
+                key={`score-${state.scores[side]}`}
+                className={counterStyles.score}
+                data-testid={`live-score-${side}`}
+              >
+                {state.scores[side]}
+              </span>
+            </span>
+          </div>
+        ))}
+        <span
+          className={counterStyles.target}
+          aria-label={`Partida a ${state.target}`}
+        >
+          <span className={counterStyles.targetCaption}>a</span>
+          {state.target}
+        </span>
       </div>
 
       <Counter
@@ -147,7 +149,6 @@ export function LiveMatchView({
           started: nos + ellos > 0,
           points: (side) => state.scores[side],
         }}
-        drawingRef={drawingRef}
       />
 
       <footer className={styles.status} role="status">

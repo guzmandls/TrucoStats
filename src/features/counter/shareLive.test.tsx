@@ -106,7 +106,7 @@ describe('compartir en vivo la partida rápida', () => {
     expect(shareCalls()[0].path).toBe(`/api/en-vivo/${shareId}`)
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
-    await act(async () => press('N'))
+    await act(async () => press('Sumar a Nosotros'))
     await waitFor(() =>
       expect(JSON.parse(shareCalls().at(-1)!.body!).state.scores.nos).toBe(1),
     )
@@ -127,7 +127,7 @@ describe('compartir en vivo la partida rápida', () => {
     renderCounter()
     await openShare()
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
-    await act(async () => press('N'))
+    await act(async () => press('Sumar a Nosotros'))
 
     fireEvent.click(screen.getByRole('button', { name: 'Menú' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar partida' }))

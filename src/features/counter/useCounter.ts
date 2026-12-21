@@ -68,6 +68,7 @@ type GameAction =
   | { type: 'increment'; team: Team; now: number }
   | { type: 'commit' }
   | { type: 'undo'; team: Team }
+  | { type: 'removePoint'; team: Team }
   | { type: 'setTarget'; target: number }
   | { type: 'confirm' }
   | { type: 'cancelGame' }
@@ -139,6 +140,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return withFirstReached(state, commit(state.counter))
     case 'undo':
       return withFirstReached(state, undo(state.counter, action.team))
+    // Corrige un solo punto (el gesto de deslizar hacia abajo): le resta 1 a la
+    // última jugada del equipo, o la quita si era de 1. Así el historial sigue
+    // siendo una lista de jugadas y "Deshacer" saca la jugada que quede entera.
+    // Nunca baja de 0.
+    case 'removePoint':
+      return withFirstReached(
+        state,
+        removeLastPoint(state.counter, action.team),
+      )
     case 'setTarget': {
       const target = clampTarget(action.target, minTargetFor(state.counter))
       return {
@@ -398,6 +408,10 @@ export function useCounter(
     dispatch({ type: 'undo', team })
   }, [])
 
+  const removePoint = useCallback((team: Team) => {
+    dispatch({ type: 'removePoint', team })
+  }, [])
+
   const setTarget = useCallback((target: number) => {
     dispatch({ type: 'setTarget', target })
   }, [])
@@ -552,6 +566,7 @@ export function useCounter(
     startIncrement,
     finishIncrement,
     undoTeam,
+    removePoint,
     setTarget,
     confirm,
     cancelGame,

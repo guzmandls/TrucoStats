@@ -1,20 +1,18 @@
 .mark {
   display: block;
-  width: calc(var(--row-height) * 2);
-  height: calc(var(--row-height) * 2);
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   color: var(--ink);
 }
 
 .mark path {
   fill: none;
-  stroke-width: 3;
-  /* Con puntas cuadradas los lados se encuentran en esquinas rectas. */
-  stroke-linecap: square;
-}
-
-/* La diagonal termina justo en las esquinas, sin sobresalir. */
-.mark .diagonal {
-  stroke-linecap: butt;
+  stroke-width: 3.2;
+  /* Puntas redondeadas: un trazo de lapicera, no una línea de computadora. Los
+     lados se encuentran en esquinas limpias porque la punta redonda cubre la
+     unión. */
+  stroke-linecap: round;
 }
 
 .drawn {
@@ -25,10 +23,11 @@
   stroke: transparent;
 }
 
-/* El trazo que se acaba de sumar se dibuja de un extremo al otro. */
+/* El trazo que se acaba de sumar se dibuja de un extremo al otro, como con la
+   lapicera. */
 .drawing {
   stroke-dasharray: 1;
-  animation: draw 160ms ease-out;
+  animation: draw 170ms var(--ease-out);
 }
 
 @keyframes draw {

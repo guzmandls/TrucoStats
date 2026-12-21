@@ -1,52 +1,104 @@
-.drawing {
+/* La hoja: papel con renglones y una línea vertical que separa a los equipos.
+   Los renglones salen del tamaño de los cuadrados (--row-height lo calcula
+   Counter.tsx), así cada cuadrado se apoya exactamente sobre dos renglones. */
+.sheet {
+  position: relative;
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  background-color: var(--paper);
-  /* El papel: la línea vertical del medio y los renglones. La línea es parte
-     del fondo (y no un elemento) para que cubra siempre todo el alto, haya
-     pocos o muchos puntos: Safari no estira bien un elemento con alturas en
-     porcentaje dentro de una columna flexible. */
-  background-image:
-    linear-gradient(
-      to right,
-      transparent calc(50% - var(--divider-width) / 2),
-      var(--line-strong) calc(50% - var(--divider-width) / 2),
-      var(--line-strong) calc(50% + var(--divider-width) / 2),
-      transparent calc(50% + var(--divider-width) / 2)
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      var(--line) 0,
-      var(--line) 1px,
-      transparent 1px,
-      transparent var(--row-height)
-    );
-  background-attachment: local;
-}
-
-.inner {
-  position: relative;
   display: flex;
-  align-items: stretch;
-  min-height: 100%;
-  width: 100%;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--line) 0,
+    var(--line) 1px,
+    transparent 1px,
+    transparent var(--row-height)
+  );
 }
 
-.column {
+/* Cada mitad es la zona de su equipo. */
+.half {
+  position: relative;
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 var(--space-2);
+  transition: background-color var(--duration-fast) ease;
 }
 
+.half + .half {
+  border-left: var(--divider-width) solid var(--line-strong);
+}
+
+/* La hoja de quien anota: tocar, mantener y deslizar son gestos de la app, no
+   del navegador (sin desplazar, sin zoom, sin seleccionar ni menú de copiar).
+   Solo acá: el resto de la app se comporta normal. */
+.interactive {
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Mientras el dedo está apoyado, el papel de ese equipo se entinta apenas; al
+   repetir, un poco más. */
+.pressed {
+  background-color: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.repeating {
+  background-color: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* En partidas largas, cada equipo usa dos columnas: la primera mitad y la
+   segunda, separadas por una línea fina. */
+.splitLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--hairline-width);
+  background: var(--line-thin);
+  pointer-events: none;
+}
+
+/* La línea del medio de la partida: la mitad del objetivo. */
 .halfLine {
   position: absolute;
   left: 0;
   right: 0;
-  height: var(--divider-width);
-  background: var(--line-strong);
+  height: var(--border-width);
+  transform: translateY(-50%);
+  background: var(--ink);
+  pointer-events: none;
+}
+
+/* Al deslizar hacia abajo aparece el −1, cada vez más firme hasta que cuenta. */
+.dragHint {
+  position: absolute;
+  top: var(--space-4);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+/* Cómo anotar: sobre la hoja vacía, como una nota en lápiz. */
+.hint {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  bottom: var(--space-6);
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-muted);
+  pointer-events: none;
+  text-wrap: balance;
 }

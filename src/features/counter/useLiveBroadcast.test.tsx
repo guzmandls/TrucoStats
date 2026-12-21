@@ -106,7 +106,7 @@ describe('transmisión en vivo del contador', () => {
     })
 
     const before = calls.filter((call) => call.method === 'PUT').length
-    const plus = screen.getByRole('button', { name: 'N' })
+    const plus = screen.getByRole('button', { name: 'Sumar a Nosotros' })
     await act(async () => {
       fireEvent.pointerDown(plus)
       fireEvent.pointerUp(plus)
@@ -166,8 +166,8 @@ describe('transmisión en vivo del contador', () => {
     await waitFor(() =>
       expect(calls.some((call) => call.method === 'PUT')).toBe(true),
     )
-    await act(async () => press('N'))
-    await act(async () => press('N'))
+    await act(async () => press('Sumar a Nosotros'))
+    await act(async () => press('Sumar a Nosotros'))
 
     unmount()
 
@@ -184,7 +184,7 @@ describe('transmisión en vivo del contador', () => {
       expect(calls.some((call) => call.method === 'PUT')).toBe(true),
     )
     await act(async () => {
-      for (let i = 0; i < 30; i += 1) press('N')
+      for (let i = 0; i < 30; i += 1) press('Sumar a Nosotros')
     })
     fireEvent.click(await screen.findByRole('button', { name: 'Sí' }))
 
@@ -203,8 +203,8 @@ describe('transmisión en vivo del contador', () => {
     await waitFor(() =>
       expect(calls.some((call) => call.method === 'PUT')).toBe(true),
     )
-    await act(async () => press('N'))
-    await act(async () => press('E'))
+    await act(async () => press('Sumar a Nosotros'))
+    await act(async () => press('Sumar a Ellos'))
     fireEvent.click(screen.getByRole('button', { name: 'Menú' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar partida' }))
 
@@ -235,7 +235,7 @@ describe('transmisión en vivo del contador', () => {
 
   it('"Seguir jugando" cierra el cartel sin cancelar nada', async () => {
     await renderLoggedIn()
-    await act(async () => press('N'))
+    await act(async () => press('Sumar a Nosotros'))
     fireEvent.click(screen.getByRole('button', { name: 'Menú' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar partida' }))
 
@@ -262,7 +262,7 @@ describe('transmisión en vivo del contador', () => {
       modality: null,
       teams: { nos: [], ellos: [] },
     })
-    await act(async () => press('N'))
+    await act(async () => press('Sumar a Nosotros'))
     fireEvent.click(screen.getByRole('button', { name: 'Menú' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar partida' }))
 
