@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Group, Member } from '../groups/types'
-import { groupSummary, headToHead, memberStats, podium } from './groupStats'
+import {
+  byRanking,
+  groupSummary,
+  headToHead,
+  memberStats,
+  podium,
+} from './groupStats'
+import { computePoints } from './points'
 import type { Match, Participant } from './types'
 
 const juan: Participant = { id: 'm1', name: 'Juan' }
@@ -339,5 +346,26 @@ describe('podium', () => {
     ])
     expect(entries).toHaveLength(3)
     expect(entries.map((entry) => entry.place)).toEqual([1, 2, 3])
+  })
+})
+
+describe('byRanking', () => {
+  it('quien todavía no jugó va al final aunque tenga más puntos que quien perdió', () => {
+    // Juan y Pedro le ganan a Luis y Ana; Nuevo no jugó.
+    const matches = [buildMatch()]
+    const withNewcomer: Group = {
+      ...group,
+      members: [...group.members, { id: 'm5', name: 'Nuevo' } as Member],
+    }
+    const points = computePoints(
+      withNewcomer.members.map((member) => member.id),
+      matches,
+    )
+    const ranked = withNewcomer.members
+      .map((member) => memberStats(member, matches, points.get(member.id) ?? 0))
+      .sort(byRanking)
+    // Nuevo tiene 1500, más que Luis y Ana, que perdieron.
+    expect(points.get('m5')).toBeGreaterThan(points.get('m3') ?? 0)
+    expect(ranked.map((stat) => stat.name).at(-1)).toBe('Nuevo')
   })
 })

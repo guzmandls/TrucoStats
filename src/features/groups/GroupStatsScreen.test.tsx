@@ -148,7 +148,9 @@ describe('GroupStatsScreen', () => {
         scores:
           winner === 'nos' ? { nos: 30, ellos: 20 } : { nos: 20, ellos: 30 },
       })
-    // Juan: 2 de 3 (67%). Luis: 1 de 1 (100%), pero con menos puntos.
+    // Juan: 4 de 5 (80%). Luis: 1 de 1 (100%), pero con menos puntos.
+    await saveMatch(duel(0, 1, 'nos'))
+    await saveMatch(duel(0, 1, 'nos'))
     await saveMatch(duel(0, 1, 'nos'))
     await saveMatch(duel(0, 1, 'nos'))
     await saveMatch(duel(0, 1, 'ellos'))
@@ -161,7 +163,7 @@ describe('GroupStatsScreen', () => {
       Number(/(\d+) Pts/.exec(row.textContent ?? '')?.[1]),
     )
     expect(rows[0]).toHaveTextContent('Juan')
-    expect(rows[0]).toHaveTextContent('67%')
+    expect(rows[0]).toHaveTextContent('80%')
     const luis = rows.find((row) => row.textContent?.includes('Luis'))
     expect(luis).toHaveTextContent('100%')
     expect(rows.indexOf(luis!)).toBeGreaterThan(0)
