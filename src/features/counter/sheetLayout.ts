@@ -56,6 +56,6 @@ export function sheetLayout(
     return { block: Math.max(single, 0), total, half, columns: 1 }
   }
   const rows = Math.max(half, total - half)
-  const double = Math.min(MAX_BLOCK, height / (rows + 1 / 3), halfWidth * 0.62)
+  const double = Math.min(MAX_BLOCK, height / (rows + 1 / 3), halfWidth * 0.5)
   return { block: double, total, half, columns: 2 }
 }

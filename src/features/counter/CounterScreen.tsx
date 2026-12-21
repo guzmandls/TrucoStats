@@ -25,7 +25,11 @@ import { HoldButton } from '../../components/HoldButton'
 import { isRegistered, useSession } from '../../lib/session'
 import { Counter } from './Counter'
 import type { Team } from './counterLogic'
-import { useScoreGestures, type ScoreRun } from './useScoreGestures'
+import {
+  useScoreGestures,
+  type ScoreDrag,
+  type ScoreRun,
+} from './useScoreGestures'
 import { ShareLiveDialog } from './ShareLiveDialog'
 import { useLiveBroadcast } from './useLiveBroadcast'
 import { quickContext, type GameContext } from './gameContext'
@@ -163,7 +167,7 @@ export function CounterScreen() {
         }
       />
 
-      <Scoreboard counter={counter} run={gestures.run} />
+      <Scoreboard counter={counter} run={gestures.run} drag={gestures.drag} />
 
       <Counter
         counter={counter}
@@ -294,9 +298,13 @@ function TargetRow({ counter }: { counter: CounterController }) {
 function Scoreboard({
   counter,
   run,
+  drag,
 }: {
   counter: CounterController
   run: ScoreRun | null
+  // Mientras se desliza hacia abajo, el −1 aparece junto al puntaje, cada vez
+  // más firme hasta que cuenta.
+  drag: ScoreDrag | null
 }) {
   return (
     <div className={styles.scoreboard}>
@@ -311,15 +319,26 @@ function Scoreboard({
             >
               {counter.points(team)}
             </span>
-            {run?.team === team && (
+            {drag?.team === team ? (
               <span
-                key={`run-${run.tick}`}
                 className={styles.run}
-                aria-live="polite"
-                data-testid={`run-${team}`}
+                style={{ opacity: 0.25 + drag.progress * 0.75 }}
+                aria-hidden="true"
+                data-testid={`drag-${team}`}
               >
-                {run.delta > 0 ? `+${run.delta}` : `−${-run.delta}`}
+                −1
               </span>
+            ) : (
+              run?.team === team && (
+                <span
+                  key={`run-${run.tick}`}
+                  className={styles.run}
+                  aria-live="polite"
+                  data-testid={`run-${team}`}
+                >
+                  {run.delta > 0 ? `+${run.delta}` : `−${-run.delta}`}
+                </span>
+              )
             )}
           </span>
         </div>

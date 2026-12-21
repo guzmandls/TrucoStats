@@ -9,7 +9,6 @@ import {
 import type { Team } from './counterLogic'
 import { ScoreMarks } from './ScoreMarks'
 import { sheetLayout, slotPosition } from './sheetLayout'
-import type { ScoreDrag } from './useScoreGestures'
 import { type CounterController } from './useCounter'
 import styles from './Counter.module.css'
 
@@ -17,7 +16,6 @@ export interface CounterGestures {
   bind: (team: Team) => HTMLAttributes<HTMLElement>
   pressedTeam: Team | null
   repeating: boolean
-  drag: ScoreDrag | null
 }
 
 interface CounterProps {
@@ -74,7 +72,6 @@ export function Counter({ counter, gestures, hint }: CounterProps) {
     >
       {TEAMS.map((team) => {
         const pressed = gestures?.pressedTeam === team
-        const drag = gestures?.drag?.team === team ? gestures.drag : null
         return (
           <div
             key={team}
@@ -90,18 +87,6 @@ export function Counter({ counter, gestures, hint }: CounterProps) {
           >
             {layout.columns === 2 && <span className={styles.splitLine} />}
             <ScoreMarks points={counter.points(team)} layout={layout} />
-            {drag && (
-              <span
-                className={styles.dragHint}
-                style={{
-                  opacity: drag.progress,
-                  transform: `translateY(${drag.progress * 12}px)`,
-                }}
-                aria-hidden="true"
-              >
-                −1
-              </span>
-            )}
           </div>
         )
       })}

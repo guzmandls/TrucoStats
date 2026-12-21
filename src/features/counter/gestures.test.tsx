@@ -179,6 +179,19 @@ describe('gestos del contador: deslizar hacia abajo', () => {
     expect(score('nos')).toBe(1)
   })
 
+  it('mientras se desliza, el marcador anticipa el −1 sin cambiar el puntaje', () => {
+    renderCounter()
+    tap('nos')
+    tap('nos')
+    down('nos', 100, 200)
+    move('nos', 100, 216)
+    expect(screen.getByTestId('drag-nos')).toHaveTextContent('−1')
+    expect(score('nos')).toBe(2)
+    up('nos', 100, 216)
+    expect(screen.queryByTestId('drag-nos')).toBeNull()
+    expect(score('nos')).toBe(2)
+  })
+
   it('deslizar y mantener resta repetidamente hasta soltar', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     renderCounter()
