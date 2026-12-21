@@ -16,7 +16,7 @@
 }
 
 .row:active .body {
-  background: var(--paper-shade);
+  background: var(--line);
 }
 
 .row:focus-visible {

@@ -30,7 +30,7 @@ function PositionBadge({ position }: { position: number }) {
     <span className={styles.position}>
       {position <= 3 && (
         <span className={styles.trophy} data-trophy>
-          <TrophyIcon size={20} />
+          <TrophyIcon place={position as 1 | 2 | 3} size={20} />
         </span>
       )}
       <span className={styles.positionValue}>{position}º</span>

@@ -21,7 +21,7 @@
 }
 
 .member:has(.main:active, .go:active) {
-  background: var(--paper-shade);
+  background: var(--line);
 }
 
 .main {

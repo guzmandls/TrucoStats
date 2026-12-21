@@ -96,10 +96,17 @@ export function ChartIcon({ size = 22 }: IconProps) {
 // Silueta de los integrantes sin foto (se usa dentro del avatar).
 export function AvatarSilhouette({ size = 24 }: IconProps) {
   return (
-    <Icon size={size}>
-      <circle cx="12" cy="9" r="3.5" />
-      <path d="M5.5 19.5c.9-3.2 3.4-5.25 6.5-5.25s5.6 2.05 6.5 5.25" />
-    </Icon>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="12" cy="8.5" r="4" />
+      <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
+    </svg>
   )
 }
 
@@ -141,16 +148,23 @@ export function DownloadIcon({ size = 22 }: IconProps) {
 // lo pone quien la usa. Los tres puestos se distinguen por el número, no por el
 // color (la app no usa colores de acento).
 export function TrophyIcon({
+  place,
   size = 22,
 }: {
-  place?: 1 | 2 | 3
+  place: 1 | 2 | 3
   size?: number
 }) {
+  const fill = {
+    1: 'var(--trophy-gold)',
+    2: 'var(--trophy-silver)',
+    3: 'var(--trophy-bronze)',
+  }[place]
   return (
-    <Icon size={size}>
-      <path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z" />
+    <Icon size={size} strokeWidth={1.5}>
+      <path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z" style={{ fill }} />
       <path d="M7.5 6H5v1.5A2.5 2.5 0 0 0 7.5 10M16.5 6H19v1.5a2.5 2.5 0 0 1-2.5 2.5" />
-      <path d="M12 13.5V17M8.5 20h7M10 17h4" />
+      <path d="M12 13.5V17M8.5 20h7" />
+      <path d="M10 17h4v3h-4z" style={{ fill }} />
     </Icon>
   )
 }

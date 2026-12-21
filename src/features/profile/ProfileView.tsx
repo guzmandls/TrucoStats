@@ -8,6 +8,7 @@ import {
   WinRateRing,
 } from '../../components/ui'
 import { formatDuration, type PersonalSummary } from '../matches/stats'
+import { winRateColor } from '../matches/winRateColor'
 import styles from './ProfileScreen.module.css'
 
 export interface Personal extends PersonalSummary {
@@ -65,7 +66,11 @@ export function ProfileView({
         {played && (
           <WinRateRing
             percent={personal.winRate ?? 0}
-            color="var(--ink)"
+            color={
+              personal.winRate === null
+                ? 'var(--line-strong)'
+                : winRateColor(personal.winRate)
+            }
             size={92}
           />
         )}

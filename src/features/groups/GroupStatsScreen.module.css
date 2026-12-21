@@ -168,7 +168,7 @@
 }
 
 a.recordMember:active {
-  background: var(--paper-shade);
+  background: var(--line);
 }
 
 .recordMember:focus-visible {
@@ -239,7 +239,7 @@ a.recordMember:active {
 }
 
 .rankRow:active {
-  background: var(--paper-shade);
+  background: var(--line);
 }
 
 .rankRow:focus-visible {

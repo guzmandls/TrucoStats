@@ -1,12 +1,9 @@
 :root {
   /* ---------- Color: papel de cuadernola y tinta negra ----------
-     La app trabaja con dos colores. Todo lo demás son intensidades de tinta
-     sobre el papel (o de papel sobre la tinta): no hay colores de acento. */
+     La base son estos dos colores. El color queda para los datos: los
+     avatares, los porcentajes y los trofeos. */
   --paper: #f7f4ea;
   --ink: #1c1c1c;
-  /* Papel apenas entintado: zonas apretadas, filas resaltadas, fondos de
-     controles. */
-  --paper-shade: color-mix(in srgb, var(--ink) 5%, var(--paper));
   --paper-press: color-mix(in srgb, var(--ink) 10%, var(--paper));
   /* Trazos sobre el papel: renglón (muy tenue), línea fina, línea marcada. */
   --line: rgba(28, 28, 28, 0.1);
@@ -20,7 +17,11 @@
   /* Lo mismo, para texto crema sobre fondo negro. */
   --paper-muted: color-mix(in srgb, var(--paper) 70%, var(--ink));
   /* Fondo de barras y anillos de porcentaje. */
-  --track: color-mix(in srgb, var(--ink) 12%, transparent);
+  --track: color-mix(in srgb, var(--ink) 14%, transparent);
+  /* Trofeos del ranking: oro, plata y bronce. */
+  --trophy-gold: #e2b83b;
+  --trophy-silver: #c9ced6;
+  --trophy-bronze: #c8803f;
   --disabled-opacity: 0.4;
 
   /* ---------- Formas ----------

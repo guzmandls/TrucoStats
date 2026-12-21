@@ -5,8 +5,7 @@ import type {
   ReactNode,
 } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
-import { CloseIcon, DotsIcon, MenuIcon } from './Icons'
-import { initials } from '../features/groups/avatar'
+import { AvatarSilhouette, CloseIcon, DotsIcon, MenuIcon } from './Icons'
 import styles from './ui.module.css'
 
 function cx(...values: Array<string | false | undefined>): string {
@@ -423,7 +422,6 @@ interface AvatarProps {
 }
 
 export function Avatar({ name, color, src, size = 40 }: AvatarProps) {
-  const label = initials(name)
   if (src) {
     return (
       <img
@@ -441,14 +439,7 @@ export function Avatar({ name, color, src, size = 40 }: AvatarProps) {
       aria-label={name}
       style={{ width: size, height: size, background: color }}
     >
-      {/* Las iniciales se dibujan con CSS (content: attr(...)): no son texto de
-          la fila, el nombre ya está en aria-label y al lado del avatar. */}
-      <span
-        className={styles.avatarInitials}
-        aria-hidden="true"
-        data-initials={label}
-        style={{ fontSize: Math.round(size * (label.length > 1 ? 0.4 : 0.46)) }}
-      />
+      <AvatarSilhouette size={Math.round(size * 0.62)} />
     </span>
   )
 }

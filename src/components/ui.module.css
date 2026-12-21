@@ -725,7 +725,7 @@
   padding: var(--space-3) var(--space-4);
   border-left: var(--rule-width) solid var(--ink);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--paper-shade);
+  background: var(--track);
   font-size: var(--text-sm);
   font-weight: 500;
   line-height: 1.4;
@@ -801,18 +801,9 @@
   color: var(--paper);
   line-height: 1;
   user-select: none;
+  border: var(--hairline-width) solid
+    color-mix(in srgb, var(--ink) 25%, transparent);
   overflow: hidden;
-}
-
-.avatarInitials {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1;
-}
-
-.avatarInitials::after {
-  content: attr(data-initials);
 }
 
 .avatarStack {
