@@ -3,6 +3,9 @@ import { useJustDrawn } from './useJustDrawn'
 import { slotPosition, type SheetLayout } from './sheetLayout'
 import styles from './ScoreMarks.module.css'
 
+// Qué parte del alto de su lugar ocupa cada cuadrado.
+export const MARK_SIZE = 0.78
+
 interface ScoreMarksProps {
   points: number
   layout: SheetLayout
@@ -21,7 +24,8 @@ export function ScoreMarks({ points, layout }: ScoreMarksProps) {
     filled.push(partial)
   }
 
-  const mark = (layout.block * 2) / 3
+  // El cuadrado ocupa casi todo su lugar y se apoya sobre el renglón de abajo.
+  const mark = layout.block * MARK_SIZE
 
   return (
     <div className={styles.marks} aria-hidden="true">
@@ -33,7 +37,7 @@ export function ScoreMarks({ points, layout }: ScoreMarksProps) {
             className={styles.block}
             data-column={column}
             style={{
-              top: top + layout.block / 3,
+              top: top + layout.block - mark,
               width: mark,
               height: mark,
               left:

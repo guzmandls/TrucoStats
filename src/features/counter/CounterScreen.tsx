@@ -8,7 +8,6 @@ import {
   PauseIcon,
   PersonIcon,
   PlayIcon,
-  PlusIcon,
   ShareIcon,
   UndoIcon,
 } from '../../components/Icons'
@@ -157,7 +156,7 @@ export function CounterScreen() {
               },
               { label: 'Ver perfil', to: '/perfil', icon: <PersonIcon /> },
               {
-                label: 'Cómo anotar',
+                label: 'Instrucciones de uso',
                 icon: <HelpIcon />,
                 onClick: () => setShowingHelp(true),
               },
@@ -169,17 +168,7 @@ export function CounterScreen() {
 
       <Scoreboard counter={counter} run={gestures.run} drag={gestures.drag} />
 
-      <Counter
-        counter={counter}
-        gestures={gestures}
-        hint={
-          <>
-            Tocar una mitad suma un punto.
-            <br />
-            Deslizar hacia abajo lo resta.
-          </>
-        }
-      />
+      <Counter counter={counter} gestures={gestures} />
 
       {counter.awaitingConfirmation && winner && (
         <ConfirmDialog
@@ -302,8 +291,8 @@ function Scoreboard({
 }: {
   counter: CounterController
   run: ScoreRun | null
-  // Mientras se desliza hacia abajo, el −1 aparece junto al puntaje, cada vez
-  // más firme hasta que cuenta.
+  // Mientras se desliza, el +1 o el −1 aparece junto al puntaje, cada vez más
+  // firme hasta que cuenta.
   drag: ScoreDrag | null
 }) {
   return (
@@ -326,7 +315,7 @@ function Scoreboard({
                 aria-hidden="true"
                 data-testid={`drag-${team}`}
               >
-                −1
+                {drag.step > 0 ? '+1' : '−1'}
               </span>
             ) : (
               run?.team === team && (
@@ -354,19 +343,25 @@ function Scoreboard({
   )
 }
 
-// Cómo se anota: los gestos y los botones, en una tabla breve.
+// Instrucciones de uso: los gestos y los botones, en una tabla breve.
 function GesturesHelp({ onClose }: { onClose: () => void }) {
   return (
-    <Dialog title="Cómo anotar" onClose={onClose} closeButton>
+    <Dialog title="Instrucciones de uso" onClose={onClose} closeButton>
       <dl className={styles.gestures}>
         <dt>Tocar una mitad</dt>
         <dd>Suma un punto a ese equipo.</dd>
+        <dt>Deslizar hacia arriba</dt>
+        <dd>También suma un punto.</dd>
         <dt>Mantener apretado</dt>
         <dd>Suma de a uno, cada vez más rápido, hasta soltar.</dd>
+        <dt>Deslizar hacia arriba y mantener</dt>
+        <dd>Igual que mantener apretado.</dd>
         <dt>Deslizar hacia abajo</dt>
         <dd>Resta un punto.</dd>
-        <dt>Deslizar y mantener</dt>
+        <dt>Deslizar hacia abajo y mantener</dt>
         <dd>Resta de a uno hasta soltar.</dd>
+        <dt>N y E</dt>
+        <dd>Suman a Nosotros y a Ellos; también se pueden mantener.</dd>
         <dt>
           <UndoIcon size={20} /> Deshacer
         </dt>
@@ -382,33 +377,47 @@ interface BottomBarProps {
   locked: boolean
 }
 
-// Botones para anotar sin gestos: sumar (se puede mantener apretado) y
-// deshacer la última jugada, uno de cada lado, debajo de su equipo.
+// Botones para anotar sin gestos: N y E (se pueden mantener apretados) en el
+// centro y, a los costados, deshacer la última jugada de cada equipo.
 function BottomBar({ counter, locked }: BottomBarProps) {
   return (
     <footer className={styles.bottomBar}>
-      {(['nos', 'ellos'] as Team[]).map((team) => (
-        <div key={team} className={styles.side} data-team={team}>
+      <UndoButton counter={counter} team="nos" />
+      <div className={styles.pill}>
+        {(['nos', 'ellos'] as Team[]).map((team) => (
           <HoldButton
-            className={styles.undo}
-            ariaLabel={`Deshacer jugada de ${TEAM_LABELS[team]}`}
-            onStart={() => counter.undoTeam(team)}
-            onEnd={() => undefined}
-            disabled={!counter.canUndo(team)}
-          >
-            <UndoIcon size={22} />
-          </HoldButton>
-          <HoldButton
-            className={styles.add}
+            key={team}
+            className={styles.pillButton}
             ariaLabel={`Sumar a ${TEAM_LABELS[team]}`}
             onStart={() => counter.startIncrement(team)}
             onEnd={counter.finishIncrement}
             disabled={counter.hasReached(team) || locked}
           >
-            <PlusIcon size={26} />
+            {team === 'nos' ? 'N' : 'E'}
           </HoldButton>
-        </div>
-      ))}
+        ))}
+      </div>
+      <UndoButton counter={counter} team="ellos" />
     </footer>
+  )
+}
+
+function UndoButton({
+  counter,
+  team,
+}: {
+  counter: ReturnType<typeof useCounter>
+  team: Team
+}) {
+  return (
+    <HoldButton
+      className={styles.undo}
+      ariaLabel={`Deshacer jugada de ${TEAM_LABELS[team]}`}
+      onStart={() => counter.undoTeam(team)}
+      onEnd={() => undefined}
+      disabled={!counter.canUndo(team)}
+    >
+      <UndoIcon size={22} />
+    </HoldButton>
   )
 }

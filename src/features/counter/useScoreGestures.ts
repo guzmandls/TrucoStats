@@ -8,6 +8,8 @@ import { HOLD_DELAY, REPEAT_START, nextInterval } from '../../lib/holdRepeat'
 //
 // - Tocar: suma 1.
 // - Mantener apretado: suma de a uno, cada vez más rápido (una sola jugada).
+// - Deslizar hacia arriba: suma 1, y si el dedo queda apoyado, sigue sumando
+//   como al mantener apretado (todo es una sola jugada).
 // - Deslizar hacia abajo: resta 1.
 // - Deslizar hacia abajo y dejar el dedo apoyado: resta de a uno, cada vez más
 //   rápido.
@@ -17,9 +19,11 @@ import { HOLD_DELAY, REPEAT_START, nextInterval } from '../../lib/holdRepeat'
 //
 //   idle ──down──▶ pressed ──up (sin moverse)──────────────▶ suma 1
 //                    │ ──quieto HOLD_DELAY──▶ adding ──up──▶ fin de la jugada
+//                    │ ──sube SWIPE_DISTANCE──▶ added (suma 1)
+//                    │                            └──quieto──▶ adding
 //                    │ ──baja SWIPE_DISTANCE──▶ removed (resta 1)
 //                    │                            └──quieto──▶ removing
-//                    └ ──se mueve a un costado o hacia arriba──▶ canceled
+//                    └ ──se mueve a un costado──▶ canceled
 //
 // Para no sumar antes de saber si es un deslizamiento, el toque suma recién al
 // levantar el dedo. El equipo se fija al apoyar el dedo: si después cruza la
@@ -30,10 +34,10 @@ import { HOLD_DELAY, REPEAT_START, nextInterval } from '../../lib/holdRepeat'
 
 // Cuánto se puede mover el dedo sin dejar de ser un toque (temblor normal).
 export const TAP_SLOP = 10
-// Cuánto hay que bajar el dedo para que cuente como deslizamiento: corto, para
-// hacerlo con el pulgar sin recorrer la pantalla.
+// Cuánto hay que subir o bajar el dedo para que cuente como deslizamiento:
+// corto, para hacerlo con el pulgar sin recorrer la pantalla.
 export const SWIPE_DISTANCE = 32
-// El deslizamiento tiene que ser claramente hacia abajo (no en diagonal).
+// El deslizamiento tiene que ser claramente vertical (no en diagonal).
 const SWIPE_DIRECTION_RATIO = 1.5
 // Cuánto queda a la vista el indicador "+3" después de la última anotación.
 export const RUN_LINGER = 1100
@@ -59,11 +63,14 @@ export interface ScoreRun {
 
 export interface ScoreDrag {
   team: Team
+  // +1 al deslizar hacia arriba, −1 hacia abajo.
+  step: 1 | -1
   // De 0 a 1: cuánto falta para que el deslizamiento cuente.
   progress: number
 }
 
-type Phase = 'idle' | 'pressed' | 'adding' | 'removed' | 'removing' | 'canceled'
+type Phase =
+  'idle' | 'pressed' | 'added' | 'adding' | 'removed' | 'removing' | 'canceled'
 
 interface Gesture {
   phase: Phase
@@ -190,7 +197,7 @@ export function useScoreGestures(
     setPressedTeam(null)
     setDrag(null)
     setRepeating(false)
-    if (current?.phase === 'adding') {
+    if (current?.phase === 'adding' || current?.phase === 'added') {
       actionsRef.current.endAdd()
     }
     if (
@@ -266,18 +273,39 @@ export function useScoreGestures(
           holdTimer.current = null
         }
       }
-      const downward = dy > 0 && dy > Math.abs(dx) * SWIPE_DIRECTION_RATIO
-      if (current.moved && !downward && distance > TAP_SLOP * 1.5) {
-        // Hacia un costado o hacia arriba: movimiento sin intención.
+      const vertical = Math.abs(dy) > Math.abs(dx) * SWIPE_DIRECTION_RATIO
+      if (current.moved && !vertical && distance > TAP_SLOP * 1.5) {
+        // Hacia un costado: movimiento sin intención.
         current.phase = 'canceled'
         setDrag(null)
         return
       }
-      if (downward) {
+      const downward = vertical && dy > 0
+      const upward = vertical && dy < 0
+      if (vertical) {
         setDrag({
           team: current.team,
-          progress: Math.min(1, dy / SWIPE_DISTANCE),
+          step: downward ? -1 : 1,
+          progress: Math.min(1, Math.abs(dy) / SWIPE_DISTANCE),
         })
+      }
+      if (upward && -dy >= SWIPE_DISTANCE) {
+        setDrag(null)
+        if (!addOne(current.team)) {
+          current.phase = 'canceled'
+          return
+        }
+        current.phase = 'added'
+        buzz(8)
+        // Si el dedo se queda apoyado, sigue sumando en la misma jugada.
+        holdTimer.current = window.setTimeout(() => {
+          holdTimer.current = null
+          if (gesture.current === current && current.phase === 'added') {
+            current.phase = 'adding'
+            repeat(() => addOne(current.team))
+          }
+        }, HOLD_DELAY)
+        return
       }
       if (downward && dy >= SWIPE_DISTANCE) {
         current.phase = 'removed'
@@ -294,7 +322,7 @@ export function useScoreGestures(
         }, HOLD_DELAY)
       }
     },
-    [removeOne, repeat],
+    [addOne, removeOne, repeat],
   )
 
   const onPointerUp = useCallback(
@@ -359,7 +387,8 @@ export function useScoreGestures(
       if (runTimer.current !== null) {
         window.clearTimeout(runTimer.current)
       }
-      if (gesture.current?.phase === 'adding') {
+      const phase = gesture.current?.phase
+      if (phase === 'adding' || phase === 'added') {
         actionsRef.current.endAdd()
       }
       gesture.current = null

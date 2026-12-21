@@ -82,14 +82,25 @@ describe('gestos del contador: toques', () => {
     expect(score('nos')).toBe(1)
   })
 
-  it('deslizar hacia un costado o hacia arriba no anota nada', () => {
+  it('deslizar hacia un costado no anota nada', () => {
     renderCounter()
     down('nos', 100, 200)
     move('nos', 160, 205)
     up('nos', 160, 205)
     down('nos', 100, 200)
-    move('nos', 100, 140)
-    up('nos', 100, 140)
+    move('nos', 40, 196)
+    up('nos', 40, 196)
+    expect(score('nos')).toBe(0)
+  })
+
+  it('un deslizamiento vertical demasiado corto no anota nada', () => {
+    renderCounter()
+    down('nos', 100, 200)
+    move('nos', 100, 200 - SWIPE_DISTANCE + 12)
+    up('nos', 100, 200 - SWIPE_DISTANCE + 12)
+    down('nos', 100, 200)
+    move('nos', 100, 200 + SWIPE_DISTANCE - 12)
+    up('nos', 100, 200 + SWIPE_DISTANCE - 12)
     expect(score('nos')).toBe(0)
   })
 
@@ -161,6 +172,63 @@ describe('gestos del contador: mantener apretado', () => {
     const after = score('nos')
     act(() => vi.advanceTimersByTime(3000))
     expect(score('nos')).toBe(after)
+  })
+})
+
+// Desliza hacia arriba desde y = 200 la distancia pedida, en pasos.
+function swipeUp(team: Team, distance = SWIPE_DISTANCE + 8) {
+  down(team, 100, 200)
+  for (let dy = 8; dy <= distance; dy += 8) {
+    move(team, 100, 200 - dy)
+  }
+}
+
+describe('gestos del contador: deslizar hacia arriba', () => {
+  it('suma exactamente un punto, como un toque', () => {
+    renderCounter()
+    swipeUp('nos')
+    expect(score('nos')).toBe(1)
+    up('nos', 100, 200 - SWIPE_DISTANCE - 8)
+    expect(score('nos')).toBe(1)
+    expect(score('ellos')).toBe(0)
+  })
+
+  it('mientras se desliza, el marcador anticipa el +1 sin cambiar el puntaje', () => {
+    renderCounter()
+    down('nos', 100, 200)
+    move('nos', 100, 184)
+    expect(screen.getByTestId('drag-nos')).toHaveTextContent('+1')
+    expect(score('nos')).toBe(0)
+    up('nos', 100, 184)
+    expect(score('nos')).toBe(0)
+  })
+
+  it('deslizar y mantener suma repetidamente hasta soltar, en una sola jugada', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    renderCounter()
+    tap('nos')
+    swipeUp('nos')
+    expect(score('nos')).toBe(2)
+    act(() => vi.advanceTimersByTime(HOLD_DELAY + 1000))
+    const held = score('nos')
+    expect(held).toBeGreaterThan(4)
+    up('nos', 100, 200 - SWIPE_DISTANCE - 8)
+    act(() => vi.advanceTimersByTime(2000))
+    expect(score('nos')).toBe(held)
+    // Deshacer quita todo lo sumado con el deslizamiento y queda el toque.
+    fireEvent.pointerDown(
+      screen.getByRole('button', { name: 'Deshacer jugada de Nosotros' }),
+    )
+    expect(score('nos')).toBe(1)
+  })
+
+  it('no pasa del objetivo', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    renderCounter(10)
+    swipeUp('nos')
+    act(() => vi.advanceTimersByTime(10_000))
+    expect(score('nos')).toBe(10)
+    expect(screen.getAllByText(/el equipo ganador es/i)).toHaveLength(1)
   })
 })
 
@@ -271,7 +339,9 @@ describe('gestos del contador: convivencia', () => {
   it('con un diálogo abierto la hoja no anota', () => {
     renderCounter()
     fireEvent.click(screen.getByRole('button', { name: 'Menú' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Cómo anotar' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Instrucciones de uso' }),
+    )
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     tap('nos')
     expect(score('nos')).toBe(0)
@@ -312,10 +382,12 @@ describe('gestos del contador: menú abierto', () => {
     renderCounter()
     fireEvent.click(screen.getByRole('button', { name: 'Menú' }))
     expect(
-      screen.getByRole('button', { name: 'Cómo anotar' }),
+      screen.getByRole('button', { name: 'Instrucciones de uso' }),
     ).toBeInTheDocument()
     tap('nos')
     expect(score('nos')).toBe(0)
-    expect(screen.queryByRole('button', { name: 'Cómo anotar' })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Instrucciones de uso' }),
+    ).toBeNull()
   })
 })

@@ -44,7 +44,7 @@ docs/           requisitos, este diario y pendientes
 13. **Gestión de la cuenta:** nombre del grupo, usuario, contraseña, eliminar cuenta.
 14. **Perfil único, foto de la cuenta y partidas rápidas en la cuenta.**
 15. **Seguridad:** límite de intentos, https obligatorio y cabeceras de seguridad.
-16. **Rediseño de papel y tinta:** sistema visual nuevo en toda la app y contador con gestos sobre la hoja.
+16. **Contador con gestos:** la hoja del contador se vuelve táctil (tocar, mantener y deslizar).
 
 ## Herramientas y entorno
 
@@ -72,7 +72,7 @@ docs/           requisitos, este diario y pendientes
 - **Lógica separada de las pantallas:** cálculos y almacenamiento viven en archivos aparte, como **funciones puras** (reciben datos y devuelven resultados), así se prueban sin dibujar nada. Las estadísticas y los puntos se **calculan** desde las partidas en vez de guardarse, así siempre coinciden con el historial.
 - **Componente reutilizable en vez de copiar:** el historial (búsqueda, días, scroll infinito, cancelar y restaurar) se separó en `MatchHistory`, y lo usan el historial del grupo (solo válidas) y "Partidas canceladas" pasándole otras partidas. La sincronización del grupo pasó al hook propio `useGroupSync`, que usan las dos pantallas.
 - **`key` para empezar de cero:** cambiar la `key` de un componente hace que React lo cree de nuevo, con su estado inicial. Al cambiar la búsqueda, la lista vuelve a mostrar desde las primeras 20 sin un efecto que lo reinicie.
-- **Gestos con Pointer Events y una máquina de estados:** el contador reconoce toque, mantener, deslizar hacia abajo y deslizar y mantener con un hook propio (`useScoreGestures`). Los eventos `pointerdown/move/up/cancel` sirven igual para dedo, mouse y lápiz. Cada gesto pasa por estados (apoyado → sumando, o apoyado → restó → restando, o cancelado), y cada estado define qué se permite: así un deslizamiento nunca suma antes de restar ni deja un toque al soltar. Con `setPointerCapture` el gesto sigue siendo del equipo donde empezó aunque el dedo cruce la línea del medio. Los temporizadores se cancelan al soltar, al cancelar, al perder la captura, al abrir un diálogo, al pasar a segundo plano (`visibilitychange`) y al desmontar.
+- **Gestos con Pointer Events y una máquina de estados:** el contador reconoce toque, mantener y deslizar hacia arriba o hacia abajo (con o sin mantener) con un hook propio (`useScoreGestures`). Los eventos `pointerdown/move/up/cancel` sirven igual para dedo, mouse y lápiz. Cada gesto pasa por estados (apoyado → sumando, apoyado → sumó → sumando, apoyado → restó → restando, o cancelado), y cada estado define qué se permite: así un deslizamiento nunca suma antes de restar ni deja un toque al soltar. Con `setPointerCapture` el gesto sigue siendo del equipo donde empezó aunque el dedo cruce la línea del medio. Los temporizadores se cancelan al soltar, al cancelar, al perder la captura, al abrir un diálogo, al pasar a segundo plano (`visibilitychange`) y al desmontar.
 - **`touch-action` solo donde hace falta:** `touch-action: none` sobre las mitades de la hoja evita que el navegador desplace, haga zoom o recargue al arrastrar; el resto de la app conserva el comportamiento normal.
 - **Medir el espacio con `ResizeObserver`:** la hoja del contador mide su alto y su ancho, y una función pura (`sheetLayout`) calcula el tamaño de los cuadrados para que la partida entera entre sin desplazarse (o en dos columnas si quedarían muy chicos).
 - **Escuchar en fase de captura:** el menú abierto escucha los toques de toda la pantalla "en captura" (antes que nadie) y detiene el evento, así tocar afuera solo cierra el menú y no anota un punto en la hoja.
@@ -82,9 +82,8 @@ docs/           requisitos, este diario y pendientes
 
 - **Tokens de diseño:** colores, espacios, tamaños de letra y grosores con nombre (variables CSS como `--space-4` o `--text-md`) en `index.css`. Todo estilo sale de ahí, así la app es coherente y se cambia desde un solo lugar. Usar `var(--algo)` sin definirlo invalida la propiedad en silencio.
 - **Componentes compartidos** (`Section`, `Figure`, `Dialog`, `Notice`, `HistoryRow`): cambiar uno cambia muchas pantallas a la vez; por eso se reutilizan antes que copiar estilos.
-- **Tipografía propia:** Barlow Condensed para títulos y números y Barlow para el texto, incluidas en la app con `@fontsource` (los archivos de la fuente se compilan junto con la app). Así no dependen de Google Fonts ni de otro servicio, funcionan sin conexión y la CSP no necesita permitir otros sitios. Los tokens `--font-display` y `--font-text` las aplican en un solo lugar.
+- **Tipografía propia:** Barlow Condensed para títulos y números, incluida en la app con `@fontsource` (los archivos de la fuente se compilan junto con la app). Así no depende de Google Fonts ni de otro servicio, y la CSP no necesita permitir otros sitios. Un token (`--font-display`) la aplica en un solo lugar.
 - **Cifras tabulares** (`font-variant-numeric: tabular-nums`): todos los dígitos miden lo mismo, así los números de una columna quedan alineados y un marcador que cambia no hace saltar lo que tiene al lado.
-- **Sistema visual de papel y tinta:** la base son los dos colores, con mezclas hechas con `color-mix()` (grises, sombreados al tocar, líneas finas); la jerarquía se arma con tamaño, peso, grosor de línea y el contraste del negro macizo. El color se reserva para los datos (avatares, porcentajes y trofeos): se probó quitarlo y la app perdió información y personalidad.
 - **Iconos con un componente base:** todos los iconos salen de un mismo `Icon` (grilla de 24, trazo de 1,75, extremos redondeados), así tienen el mismo grosor y tamaño óptico sin repetir atributos.
 - **Estados al tocar:** en el celular no existe el "hover"; cada botón y fila tiene un estado `:active` (se hunde o se oscurece al apretar), y se quita el destello gris de Android (`-webkit-tap-highlight-color`). `touch-action: manipulation` quita la demora del doble toque.
 - **Accesibilidad:** contraste mínimo 4,5:1 entre texto y fondo (guía WCAG); zonas táctiles de al menos 44 px; `aria-label` y roles (`dialog`, `radiogroup`) para lectores de pantalla.
@@ -102,7 +101,7 @@ docs/           requisitos, este diario y pendientes
   - Sin barras de desplazamiento visibles y sin selección de texto al mantener apretado (`user-select: none`).
 - **Decisiones:**
   - Se eligió un estilo de cuadernola, negro y crema, con bandas negras de título y una jerarquía fija de grosores de línea (3, 2 y 1 px).
-  - En el rediseño se eligió la dirección "planilla": el papel domina y la tinta aparece en trazos finos y números grandes; el negro macizo queda para lo estructural (barras, bandas, marcador) y lo que manda (el puntaje ganador, la acción principal). Las tarjetas con contorno se reemplazaron por renglones y secciones de planilla.
+  - Se probó un rediseño más claro ("planilla": casi todo papel, sin bandas ni tarjetas, sin colores) y se descartó: las pantallas quedaban demasiado blancas, difíciles de leer y sin identidad. Se mantienen las bandas y bloques negros, las tarjetas, el color de los datos (avatares, porcentajes, trofeos) y ninguna línea termina en el aire.
   - Los textos dicen "Eliminar" (nunca "Quitar") y no usan palabras de duda.
   - El perfil muestra solo estadísticas; todo lo que se edita está en "Editar perfil".
 
@@ -282,7 +281,7 @@ docs/           requisitos, este diario y pendientes
 - **Los apodos se aplican al leer** las partidas y no al guardarlas: quitar un apodo deja todo como estaba. El nombre de cada integrante vale como un apodo más, así quien jugó como invitado conserva sus partidas al entrar al grupo con ese nombre. Por eso nombres y apodos no pueden repetirse dentro de un grupo: si no, cualquiera podría quedarse con las partidas de otro.
 - **Cancelar en vez de borrar** partidas de grupo, con historial de cambios, para que nadie pueda ocultar resultados. Las partidas rápidas, en cambio, se borran del todo: son de una sola persona.
 - **Disparadores** para la versión del grupo, para que ningún cambio se escape.
-- Se descartó **dibujar los segmentos con el dedo** en el contador: los cuadrados se dibujan solos. Lo que sí se agregó son **gestos para cambiar el marcador** (tocar suma, mantener repite, deslizar hacia abajo resta), porque la hoja ocupaba casi toda la pantalla y no se podía tocar.
+- Se descartó **dibujar los segmentos con el dedo** en el contador: los cuadrados se dibujan solos. Lo que sí se agregó son **gestos para cambiar el marcador** (tocar o deslizar hacia arriba suma, mantener repite, deslizar hacia abajo resta), porque la hoja ocupaba casi toda la pantalla y no se podía tocar.
 - **Restar un punto y deshacer una jugada son cosas distintas:** deslizar hacia abajo saca un solo punto de la última jugada; Deshacer saca la jugada entera (lo que quede). Así se corrige un punto de más sin perder el resto de una jugada larga, y el historial de jugadas sigue siendo coherente.
 
 ## Lecciones
@@ -293,6 +292,7 @@ docs/           requisitos, este diario y pendientes
 - **Validar en el servidor lo que la app ya garantiza.** El contador nunca deja un ganador sin llegar al objetivo, pero el servidor también lo comprueba: los datos pueden llegar de una versión vieja, de un error o de un pedido armado a mano.
 - **Probar como lo usa la gente.** Instalada a pantalla completa, la app se comportaba distinto que en Safari.
 - **Mirar el resultado, no solo los tests.** En el rediseño los tests pasaban, pero las capturas en distintos tamaños mostraron defectos que ninguna prueba veía: un indicador tapando un cuadrado, el marcador comiéndose la hoja con el celular acostado, cuadrados pegados en pantallas chicas.
+- **No cambiar lo que ya se decidió sin preguntar.** Un rediseño grande hecho de una vez cambió colores, tarjetas y bandas que se habían elegido con cuidado, y hubo que volverlos atrás. Los cambios visuales grandes conviene hacerlos de a una pantalla y con aprobación.
 
 ## Cómo publicar
 

@@ -4,7 +4,6 @@ import {
   useState,
   type CSSProperties,
   type HTMLAttributes,
-  type ReactNode,
 } from 'react'
 import type { Team } from './counterLogic'
 import { ScoreMarks } from './ScoreMarks'
@@ -24,14 +23,12 @@ interface CounterProps {
   counter: Pick<CounterController, 'target' | 'started' | 'points'>
   // Gestos para anotar: solo los recibe quien puede cambiar el marcador.
   gestures?: CounterGestures
-  // Texto breve sobre la hoja vacía (cómo se anota).
-  hint?: ReactNode
 }
 
 const TEAMS: Team[] = ['nos', 'ellos']
 const TEAM_LABELS: Record<Team, string> = { nos: 'Nosotros', ellos: 'Ellos' }
 
-export function Counter({ counter, gestures, hint }: CounterProps) {
+export function Counter({ counter, gestures }: CounterProps) {
   const sheetRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
 
@@ -91,23 +88,14 @@ export function Counter({ counter, gestures, hint }: CounterProps) {
         )
       })}
 
+      {/* La línea de la mitad separa las malas de las buenas. */}
       {halfwayTop !== null && (
         <div
           className={styles.halfLine}
           style={{ top: halfwayTop }}
           aria-hidden="true"
-        >
-          {/* La línea de la mitad separa las malas de las buenas. */}
-          <span className={styles.halfLabel} data-side="malas">
-            Malas
-          </span>
-          <span className={styles.halfLabel} data-side="buenas">
-            Buenas
-          </span>
-        </div>
+        />
       )}
-
-      {hint && !counter.started && <p className={styles.hint}>{hint}</p>}
     </div>
   )
 }
