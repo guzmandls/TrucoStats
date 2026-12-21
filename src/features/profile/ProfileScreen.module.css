@@ -9,9 +9,11 @@
   padding: var(--space-5) var(--space-4) var(--space-4);
 }
 
+/* Las cifras van entre una línea fina arriba y la primera banda negra abajo:
+   la división entre ellas llega de una a otra. */
 .figures {
   display: flex;
-  padding: 0 var(--space-4) var(--space-4);
+  border-top: var(--hairline-width) solid var(--line-thin);
 }
 
 /* Tu foto; al tocarla se abre "Editar perfil". */

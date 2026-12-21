@@ -96,7 +96,7 @@ La app está pensada para grupos de amigos donde no todos usan el contador. Por 
 - Los integrantes podrán consultar las estadísticas correspondientes a su grupo.
 - Un grupo puede tener varios administradores a la vez. Quien ya es administrador puede dar ese rol a otro integrante que ya haya sido elegido por una persona, sin dejar de serlo, y puede quitarlo (a otro o a sí mismo) siempre que quede al menos un administrador.
 - Los administradores pueden administrar el grupo: agregar integrantes (botón "+" en la barra superior de Participantes, visible solo para administradores, que pide el nombre), renombrarlos, darlos de baja y liberarlos (desvincular la cuenta de quien eligió un integrante por error, para que pueda elegir de nuevo; no puede liberarse a uno mismo). Estas acciones están en el menú "⋯" de cada integrante en Participantes, visible solo para administradores, y necesitan conexión. Si el menú "⋯" no entra debajo del botón (por ejemplo, en el último integrante), se abre hacia arriba.
-- Jugadores invitados: en una partida de grupo pueden jugar personas que no son del grupo, siempre que haya al menos un integrante del grupo en cada equipo (los equipos siguen teniendo la misma cantidad de jugadores, hasta 3). Se agregan en "Iniciar partida" con el botón "Agregar jugador", que pide el nombre; el invitado aparece en la lista con la etiqueta "Invitado" y sus botones N y E, y se puede quitar de la lista. Los invitados no suman ni restan puntos y no cuentan en las estadísticas: la partida cuenta como si la jugaran solo los integrantes (por ejemplo, un integrante contra otro). La partida queda en el historial con los nombres de todos.
+- Jugadores invitados: en una partida de grupo pueden jugar personas que no son del grupo, siempre que haya al menos un integrante del grupo en cada equipo (los equipos siguen teniendo la misma cantidad de jugadores, hasta 3). Se agregan en "Iniciar partida" con el botón "Agregar jugador", que pide el nombre; el invitado aparece en la lista con la etiqueta "Invitado" y su selector de equipo ("Nos" / "Ellos"), y se puede quitar de la lista. Los invitados no suman ni restan puntos y no cuentan en las estadísticas: la partida cuenta como si la jugaran solo los integrantes (por ejemplo, un integrante contra otro). La partida queda en el historial con los nombres de todos.
 - Apodos: cada integrante puede tener apodos, los nombres con los que pudieron anotarlo como invitado en partidas anteriores (por ejemplo "Juan", "Juancho", "Juanito"). Al unirse a un grupo hay un campo opcional "Cómo te anotaron antes" para escribirlos, separados por coma. Cuando un invitado de una partida tiene el nombre de un apodo (sin importar mayúsculas ni tildes), la partida cuenta para ese integrante en puntos y estadísticas, también las partidas anteriores. El nombre del integrante en el grupo vale igual que un apodo: si se agrega al grupo a alguien con el mismo nombre con el que jugó como invitado, sus partidas anteriores le cuentan sin escribir apodos; los apodos hacen falta solo si lo anotaron con otro nombre. Por eso un integrante no puede tener el nombre ni el apodo de otro integrante del grupo: al agregarlo o cambiarle el nombre, el servidor lo rechaza ("Ya hay un integrante que se llama “Tolo”", "“Tolo” es el apodo de otro integrante"), y al crear un grupo no se puede guardar con dos integrantes del mismo nombre ("Hay dos integrantes con el mismo nombre."). Si por datos anteriores un nombre coincide con un apodo de otro integrante, manda el nombre. Un apodo no puede repetirse dentro de un grupo ni ser el nombre de otro integrante. Los apodos se editan desde el menú "⋯" de la tarjeta en Participantes ("Editar apodos"): los edita el propio integrante o un administrador, que puede sacarlos para que esas partidas vuelvan a quedar sin integrante vinculado. Los apodos se ven solo en Participantes, debajo del nombre del integrante (separados por coma).
 - Partida en vivo: cuando un integrante cuenta una partida de grupo con conexión y sesión, el contador publica automáticamente cómo va (equipos, puntos, objetivo, tiempo y si está pausada) cada vez que cambia y cada 20 segundos. Los demás integrantes del grupo ven en la pantalla del grupo, arriba del historial, una tarjeta "En vivo" por partida con los equipos y el marcador; al tocarla se abre una pantalla de solo lectura con los mismos puntos y el mismo dibujo que ve quien cuenta, el cronómetro y una barra inferior que dice si se mira en vivo, si está pausada o quién ganó. La pantalla se actualiza sola cada 3 segundos. Solo los integrantes del grupo pueden mirarla (la partida rápida, en cambio, se comparte con un enlace: ver 4.8). Cerrar el contador no termina la partida: sigue en vivo, igual que la partida guardada en el celular de quien cuenta, hasta que termina o se cancela; si pasan 12 horas sin que nadie la toque, se da por abandonada y deja de mostrarse. Si se abrió el contador y se salió sin jugar ningún punto, no queda en vivo. Quien mira ve siempre el último marcador; la barra de abajo dice "Partida pausada" cuando está pausada, sea porque la pausaron o porque el contador lleva más de un minuto cerrado (igual que el cronómetro del contador, el tiempo se detiene ahí). Cuando la partida termina aparece un cartel "La partida terminó" ("Ganó X, 30 a 21") con el botón "Ver en el historial"; si se cancela, "La partida fue cancelada" (con el motivo, si lo hay) y el botón "Volver al grupo". El cartel se puede cerrar para seguir viendo el marcador final, y la partida terminada o cancelada deja de figurar en la lista del grupo. Puede haber varias partidas en vivo a la vez en el mismo grupo (cada celular que cuenta una partida tiene la suya, con su propio identificador): la pantalla del grupo muestra una tarjeta "En vivo" por cada una, salvo la que cuenta la propia persona. Hasta 20 a la vez por grupo.
 - Los administradores pueden cambiar el nombre del grupo (hasta 20 caracteres) tocando el nombre en la barra de arriba de la pantalla del grupo, que abre el cartel "Cambiar nombre del grupo" con el campo listo para escribir; necesita conexión y los demás ven el nombre nuevo al actualizar. Un grupo que todavía no se compartió lo renombra quien lo tiene, sin conexión.
@@ -391,9 +391,9 @@ Para cada integrante del grupo, sus números dentro de ese grupo.
 - Puntos (Pts) acumulados en el grupo.
 - Racha más larga de victorias y de derrotas.
 
-El porcentaje de victorias se representa con un anillo circular lleno según el porcentaje, con un color interpolado de forma continua (rojo en los valores bajos, ámbar en los medios y verde en los altos) y el número visible en el centro.
+El porcentaje de victorias se representa con un anillo circular lleno según el porcentaje, con un color interpolado de forma continua (rojo en los valores bajos, ámbar en los medios y verde en los altos) y el número visible en el centro. La barra de porcentaje del ranking usa el mismo color.
 
-En la pestaña individual se comparan los integrantes mediante un ranking ordenado por puntos (con los mismos desempates que el podio), que muestra también el porcentaje de victorias de cada uno; los integrantes que todavía no jugaron ninguna partida van al final, aunque tengan los 1500 de arranque. Al tocar el nombre de un integrante se abre su perfil.
+En la pestaña individual se comparan los integrantes mediante un ranking ordenado por puntos (con los mismos desempates que el podio). Es una tabla con encabezado ("Jugador", "Puntos"); cada renglón lleva el puesto en números grandes (los tres primeros en tinta plena, del cuarto en adelante en gris), el avatar, el nombre con su récord ("10V · 2D") y su porcentaje de victorias, una barra fina en tinta con ese porcentaje y, a la derecha, los puntos en números grandes con "Pts" chico debajo; los integrantes que todavía no jugaron ninguna partida van al final, aunque tengan los 1500 de arranque. Al tocar el nombre de un integrante se abre su perfil.
 
 ### 6.3. Enfrentamientos
 
@@ -568,7 +568,7 @@ Queda para después:
 
 Todas las pantallas se diseñarán con el sistema de interfaz compartido, para que el espaciado y la composición sean idénticos en toda la app:
 
-- Toda pantalla se construye con los componentes compartidos (`src/components/ui.tsx`): `Screen`, `PageHeader`, `ScreenContent`, `ScreenFooter`, `Panel`, `Rows`, `Button`, `TextInput`, etc.
+- Toda pantalla se construye con los componentes compartidos (`src/components/ui.tsx`): `Screen`, `PageHeader`, `ScreenContent`, `ScreenFooter`, `Section`, `Rows`, `Button`, `TextInput`, etc.
 - El bloque `ScreenContent` define el ancho máximo, el espaciado lateral y la distancia entre la barra superior negra y el primer elemento del contenido. Ese espaciado es único para toda la app: no se repite ni se ajusta en cada pantalla.
 - Los colores, radios, tamaños de toque y espaciados provienen de los tokens de `src/index.css`. No se definen valores locales que contradigan a los compartidos.
 - Las particularidades de una pantalla (por ejemplo, la zona de dibujo del contador) no alteran el espaciado base de las demás.
@@ -599,7 +599,7 @@ Dos elementos con fondo negro (botones, celdas, encabezados) nunca se muestran u
 
 ### 12.3. Uso de tarjetas
 
-Las tarjetas (`Panel`, `PanelLink`) se usan **exclusivamente** en la pantalla principal para presentar grupos. En el resto de la app el contenido se estructura con secciones full-bleed (`Section`), no con tarjetas flotantes.
+Las tarjetas con contorno se usan en la pantalla principal para presentar grupos (y el aviso de instalar), en Participantes y en las partidas del historial. En el resto de la app el contenido se estructura como en una planilla: secciones con título, renglones separados por líneas finas y listas de borde a borde, no tarjetas flotantes.
 
 ### 12.4. Elementos flotantes
 
@@ -628,7 +628,9 @@ Todos los `padding`, `gap` y `margin` de bloques provienen de una escala de múl
 
 ### 12.7. Tipografía
 
-Los títulos (barra superior, bandas, encabezados de sección, días, nombres de grupos e integrantes) y todos los números (puntajes, Pts, porcentajes, cifras, cronómetro) usan Barlow Condensed (`--font-display`), una letra condensada de marcador, incluida en la app (`@fontsource/barlow-condensed`, pesos 500, 600 y 700). El resto del texto usa la letra del sistema. Todo `font-size` proviene de la escala de tokens `--text-xs` a `--text-3xl` de `src/index.css`, y todo `letter-spacing` de `--tracking-tight`, `--tracking-wide` o `--tracking-caps`. No se escriben tamaños literales en los `*.module.css`.
+- Dos letras, ambas incluidas en la app (sin depender de Internet): **Barlow Condensed** (`--font-display`, pesos 500, 600 y 700) para títulos, versalitas, bandas y **todos los números** (puntajes, Pts, porcentajes, cifras, cronómetro), con cifras tabulares para que las columnas queden alineadas; y **Barlow** (`--font-text`, pesos 400 a 700) para el texto corrido, nombres y formularios. Son de la misma familia, así el texto y los números conversan.
+- Los rótulos (títulos de sección, etiquetas de cifras, días) van en versalitas: mayúsculas chicas con espaciado amplio (`--tracking-caps`).
+- Todo `font-size` proviene de la escala de tokens `--text-xs` (12) a `--text-5xl` (88) de `src/index.css`, y todo `letter-spacing` de `--tracking-tight`, `--tracking-wide` o `--tracking-caps`.
 
 ### 12.8. Zonas táctiles
 
@@ -636,30 +638,37 @@ Todo elemento que se toca mide al menos 44px de alto y de ancho (`--tap-min`).
 
 ### 12.9. Contraste y estados
 
+- La base es papel (`--paper`, #F7F4EA) y tinta (`--ink`, #1C1C1C), con sus mezclas intermedias. El color queda para los datos: los avatares sin foto, los porcentajes (anillos y barras, de rojo a verde) y los trofeos (oro, plata y bronce). El papel no lleva tonos más oscuros de fondo.
 - El texto secundario usa `--ink-muted` (o `--paper-muted` sobre negro); no se logra con `opacity`.
-- Los porcentajes y números se muestran en tinta; el color de la escala rojo–verde se reserva para barras y anillos.
 - Los elementos deshabilitados usan un único valor (`--disabled-opacity`).
+- Al tocar algo se nota: los botones se hunden apenas y las filas se oscurecen un poco mientras se tocan. El foco del teclado se ve con un contorno de tinta.
+- Las animaciones son cortas (110–180 ms) y solo acompañan un cambio (abrir un menú o un diálogo, anotar un punto). Con "reducir movimiento" activado se desactivan.
 
 ### 12.10. Componentes compartidos de estado
 
-- Una lista sin datos usa `EmptyNote`; un aviso dentro de la pantalla usa `Notice`.
+- Una lista sin datos usa `EmptyNote`; un aviso dentro de la pantalla usa `Notice` (una nota al margen, con una raya de tinta a la izquierda).
 - Varias fotos de integrantes juntas usan `AvatarStack`.
-- Dentro de un grupo no se repite el color por defecto de los avatares.
+- Sin foto, el avatar es una silueta crema sobre un círculo de color (16 tonos repartidos por el círculo cromático). Dentro de un grupo no se repite el color.
+- Los iconos son de trazo (1,75 px sobre una grilla de 24, extremos redondeados) y salen todos de un mismo componente base, para que tengan el mismo grosor y proporción.
 
 ### 12.11. Bandas, bloques y tarjetas
 
-- El contraste entre zonas oscuras (negro con letra crema) y claras es parte de la identidad: cada pantalla tiene al menos una banda o bloque negro; no se diseña todo en crema y gris.
-- Cada sección de un formulario es una tarjeta con margen a los costados, borde redondeado y una banda negra de título con letra crema. Las pantallas de estadísticas (estadísticas del grupo y perfil) van de borde a borde: las pestañas y las secciones ocupan todo el ancho; solo los totales (los bloques negros con cifras) son bloques con margen, en todas ellas.
-- El perfil se arma así: arriba, la foto y el anillo del porcentaje de victorias lado a lado; debajo, los bloques de victorias y jugadas a todo el ancho; las derrotas van en la lista de abajo.
-- Los elementos que se tocan (grupos, participantes) tienen forma de botón: tarjeta con margen y una flecha ">" sobre fondo negro; no ocupan el ancho completo de la pantalla.
-- Las cifras principales (victorias, derrotas, jugadas, partidas, promedio) van en bloques negros con el número grande en crema y la etiqueta en mayúsculas.
-- Las pestañas ocupan todo el ancho, con la misma separación de la barra superior que las demás zonas: la activa va en crema y las demás en negro, y la activa lleva una línea negra arriba y abajo que la separa del crema que la rodea, y las líneas verticales entre las pestañas inactivas ocupan todo el alto de la barra.
-- En el podio, todos los escalones son negros y se apoyan en la base de su tarjeta (no flotan).
-- La posición en un ranking se muestra en un cuadro negro con el número en crema.
-- Los grosores de línea siguen una jerarquía de tres niveles y no se usan otros: **3 px** para las divisiones estructurales entre zonas negras grandes (entre la barra superior, las pestañas y las bandas de título, y los separadores verticales de la barra superior y de las pestañas); **2 px** para contornos (tarjetas, recuadros, botones, controles); **1 px** para las divisiones finas dentro de una zona (filas de listas, separación entre equipos y entre puntajes, celdas y separadores de la grilla de enfrentamientos, donde las divisiones entre columnas y entre filas miden lo mismo y llegan de borde a borde).
-- En los récords de partidas (estadísticas) cada récord muestra su título y su dato (duración o diferencia) en la misma línea y con la misma letra; debajo va la misma tarjeta de partida del historial y, debajo de ella, solo la fecha.
-- Todos los títulos de récords (partidas, integrantes y equipos) usan la misma letra negra en mayúsculas, y lo que va debajo de cada título lleva al costado la misma barra negra vertical que las partidas.
-- El control de cantidad (− y +) va centrado en su sección.
+- Ninguna línea termina en el aire: cada línea llega a otra línea, a un borde o a otra zona.
+- La barra superior lleva una línea crema debajo que la separa de las bandas negras que tenga abajo (por ejemplo, el primer día del historial).
+- No se hacen pantallas casi todas blancas: los acentos negros (bandas, bloques, celdas) le dan peso y orden.
+- El contraste entre zonas oscuras (negro con letra crema) y claras es parte de la identidad: el negro se reserva para lo estructural y lo que manda (barra superior, barra inferior, bandas de los días, marcador del contador, bandas de las secciones de estadísticas, títulos de los diálogos, el puntaje ganador y la acción principal); el resto es papel con trazos de tinta.
+- En los formularios cada sección es un apartado de planilla: el título en versalitas con una línea fina de tinta debajo, de borde a borde, y el contenido sobre el papel, sin recuadro. Las listas dentro de una sección (jugadores, integrantes) llegan hasta los bordes de la pantalla.
+- Las pantallas de estadísticas (estadísticas del grupo y perfil) van de borde a borde: las pestañas y las secciones ocupan todo el ancho, y cada sección se titula con una banda negra.
+- Las cifras principales (victorias, jugadas, partidas, promedio) van en columnas sobre el papel, con el número grande en tinta y la etiqueta en versalitas debajo, separadas por líneas finas.
+- El perfil se arma así: arriba, la foto y el anillo del porcentaje de victorias lado a lado; debajo, las cifras de victorias y jugadas entre una línea fina y la primera banda negra; las derrotas van en la lista de abajo.
+- Los participantes son tarjetas con margen y contorno: avatar, nombre y opciones sobre el papel, y la flecha ">" en un bloque negro a la derecha.
+- Las pestañas ocupan todo el ancho sobre la banda negra: la activa es una lengüeta de papel unida al contenido; las demás, texto gris sobre negro.
+- En el podio los escalones son bloques de tinta con el puesto en números grandes, apoyados sobre una línea de tinta.
+- En el ranking el puesto va en números grandes (sin recuadro); los puntos, en números grandes a la derecha.
+- Los botones son rectángulos con esquinas apenas redondeadas (8 px), no píldoras: el principal en tinta maciza (o papel sobre la barra negra) y el secundario con contorno. Los selectores de dos opciones ("Nos" / "Ellos") son un control segmentado: dos mitades unidas, la elegida en tinta maciza.
+- El control de cantidad (− y +) es un recuadro con los dos botones y el número grande en el medio, centrado en su sección.
+- En los récords de partidas (estadísticas) cada récord muestra su título y su dato (duración o diferencia) en la misma línea; debajo va el mismo renglón de partida del historial y, debajo de él, solo la fecha.
+- Todos los títulos de récords (partidas, integrantes y equipos) usan la misma letra en versalitas grises.
 
 ---
 

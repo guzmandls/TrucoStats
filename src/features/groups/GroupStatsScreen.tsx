@@ -362,15 +362,9 @@ function GroupStats({ group, matches }: { group: Group; matches: Match[] }) {
   )
 }
 
-// Lo que va debajo del título de un récord, con la barra negra al costado (la
-// misma que llevan las partidas).
+// Lo que va debajo del título de un récord.
 function RecordBody({ children }: { children: ReactNode }) {
-  return (
-    <div className={styles.recordBody}>
-      <span className={styles.recordFlag} aria-hidden="true" />
-      <div className={styles.recordContent}>{children}</div>
-    </div>
-  )
+  return <div className={styles.recordContent}>{children}</div>
 }
 
 function MatchRecord({
@@ -414,6 +408,10 @@ function IndividualStats({
   return (
     <Section>
       <div className={styles.rank}>
+        <div className={styles.rankHead} aria-hidden="true">
+          <span>Jugador</span>
+          <span>Puntos</span>
+        </div>
         {stats.map((member, index) => {
           const person = group.members.find((item) => item.id === member.id)
           return (
@@ -434,24 +432,29 @@ function IndividualStats({
               <span className={styles.rankInfo}>
                 <span className={styles.rankName}>{member.name}</span>
                 <span className={styles.rankDetail}>
-                  {member.wins}V · {member.losses}D
+                  <span>
+                    {member.wins}V · {member.losses}D
+                  </span>
+                  <span className={styles.rankRate}>
+                    {member.winRate === null ? '—' : `${member.winRate}%`}
+                  </span>
+                </span>
+                <span className={styles.rankBar}>
+                  <span
+                    className={styles.rankBarFill}
+                    style={{
+                      width: `${member.winRate ?? 0}%`,
+                      background:
+                        member.winRate === null
+                          ? 'var(--line-strong)'
+                          : winRateColor(member.winRate),
+                    }}
+                  />
                 </span>
               </span>
-              <span className={styles.rankPoints}>{member.points} Pts</span>
-              <span className={styles.rankRate}>
-                {member.winRate === null ? '—' : `${member.winRate}%`}
-              </span>
-              <span className={styles.rankBar}>
-                <span
-                  className={styles.rankBarFill}
-                  style={{
-                    width: `${member.winRate ?? 0}%`,
-                    background:
-                      member.winRate === null
-                        ? 'var(--line-strong)'
-                        : winRateColor(member.winRate),
-                  }}
-                />
+              <span className={styles.rankPoints}>
+                {member.points}
+                <span className={styles.rankUnit}> Pts</span>
               </span>
             </Link>
           )

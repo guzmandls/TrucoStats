@@ -44,7 +44,7 @@ docs/           requisitos, este diario y pendientes
 13. **Gestión de la cuenta:** nombre del grupo, usuario, contraseña, eliminar cuenta.
 14. **Perfil único, foto de la cuenta y partidas rápidas en la cuenta.**
 15. **Seguridad:** límite de intentos, https obligatorio y cabeceras de seguridad.
-16. **Contador con gestos:** la hoja del contador se vuelve táctil (tocar, mantener y deslizar).
+16. **Rediseño de papel y tinta:** sistema visual nuevo en toda la app y contador con gestos sobre la hoja.
 
 ## Herramientas y entorno
 
@@ -82,8 +82,9 @@ docs/           requisitos, este diario y pendientes
 
 - **Tokens de diseño:** colores, espacios, tamaños de letra y grosores con nombre (variables CSS como `--space-4` o `--text-md`) en `index.css`. Todo estilo sale de ahí, así la app es coherente y se cambia desde un solo lugar. Usar `var(--algo)` sin definirlo invalida la propiedad en silencio.
 - **Componentes compartidos** (`Section`, `Figure`, `Dialog`, `Notice`, `HistoryRow`): cambiar uno cambia muchas pantallas a la vez; por eso se reutilizan antes que copiar estilos.
-- **Tipografía propia:** Barlow Condensed para títulos y números, incluida en la app con `@fontsource` (los archivos de la fuente se compilan junto con la app). Así no depende de Google Fonts ni de otro servicio, y la CSP no necesita permitir otros sitios. Un token (`--font-display`) la aplica en un solo lugar.
+- **Tipografía propia:** Barlow Condensed para títulos y números y Barlow para el texto, incluidas en la app con `@fontsource` (los archivos de la fuente se compilan junto con la app). Así no dependen de Google Fonts ni de otro servicio, funcionan sin conexión y la CSP no necesita permitir otros sitios. Los tokens `--font-display` y `--font-text` las aplican en un solo lugar.
 - **Cifras tabulares** (`font-variant-numeric: tabular-nums`): todos los dígitos miden lo mismo, así los números de una columna quedan alineados y un marcador que cambia no hace saltar lo que tiene al lado.
+- **Sistema visual de papel y tinta:** la base son los dos colores, con mezclas hechas con `color-mix()` (grises, sombreados al tocar, líneas finas); la jerarquía se arma con tamaño, peso, grosor de línea y el contraste del negro macizo. El color se reserva para los datos (avatares, porcentajes y trofeos): se probó quitarlo y la app perdió información y personalidad.
 - **Iconos con un componente base:** todos los iconos salen de un mismo `Icon` (grilla de 24, trazo de 1,75, extremos redondeados), así tienen el mismo grosor y tamaño óptico sin repetir atributos.
 - **Estados al tocar:** en el celular no existe el "hover"; cada botón y fila tiene un estado `:active` (se hunde o se oscurece al apretar), y se quita el destello gris de Android (`-webkit-tap-highlight-color`). `touch-action: manipulation` quita la demora del doble toque.
 - **Accesibilidad:** contraste mínimo 4,5:1 entre texto y fondo (guía WCAG); zonas táctiles de al menos 44 px; `aria-label` y roles (`dialog`, `radiogroup`) para lectores de pantalla.
@@ -101,7 +102,7 @@ docs/           requisitos, este diario y pendientes
   - Sin barras de desplazamiento visibles y sin selección de texto al mantener apretado (`user-select: none`).
 - **Decisiones:**
   - Se eligió un estilo de cuadernola, negro y crema, con bandas negras de título y una jerarquía fija de grosores de línea (3, 2 y 1 px).
-  - Se probó un rediseño más claro ("planilla": casi todo papel, sin bandas ni tarjetas, sin colores) y se descartó: las pantallas quedaban demasiado blancas, difíciles de leer y sin identidad. Se mantienen las bandas y bloques negros, las tarjetas, el color de los datos (avatares, porcentajes, trofeos) y ninguna línea termina en el aire.
+  - En el rediseño se eligió la dirección "planilla": el papel domina y la tinta aparece en trazos finos y números grandes; el negro macizo queda para lo estructural (barras, bandas, marcador) y lo que manda (el puntaje ganador, la acción principal). En los formularios las tarjetas se reemplazaron por secciones de planilla; el historial, las tarjetas de grupo y Participantes conservan su diseño con contornos y bloques negros, que se leía mejor. Ninguna línea termina en el aire.
   - Los textos dicen "Eliminar" (nunca "Quitar") y no usan palabras de duda.
   - El perfil muestra solo estadísticas; todo lo que se edita está en "Editar perfil".
 
@@ -292,7 +293,7 @@ docs/           requisitos, este diario y pendientes
 - **Validar en el servidor lo que la app ya garantiza.** El contador nunca deja un ganador sin llegar al objetivo, pero el servidor también lo comprueba: los datos pueden llegar de una versión vieja, de un error o de un pedido armado a mano.
 - **Probar como lo usa la gente.** Instalada a pantalla completa, la app se comportaba distinto que en Safari.
 - **Mirar el resultado, no solo los tests.** En el rediseño los tests pasaban, pero las capturas en distintos tamaños mostraron defectos que ninguna prueba veía: un indicador tapando un cuadrado, el marcador comiéndose la hoja con el celular acostado, cuadrados pegados en pantallas chicas.
-- **No cambiar lo que ya se decidió sin preguntar.** Un rediseño grande hecho de una vez cambió colores, tarjetas y bandas que se habían elegido con cuidado, y hubo que volverlos atrás. Los cambios visuales grandes conviene hacerlos de a una pantalla y con aprobación.
+- **Cambiar solo lo pedido.** Al arreglar unas pantallas se volvieron atrás otras que nadie había pedido tocar, y hubo que rehacerlo. Ante un pedido de correcciones, se corrige eso y nada más.
 
 ## Cómo publicar
 

@@ -710,7 +710,9 @@ export function Dialog({
       >
         {closeButton ? (
           <div className={styles.dialogHeadRow}>
-            <PanelHeader id={titleId}>{title}</PanelHeader>
+            <h2 id={titleId} className={styles.dialogTitle}>
+              {title}
+            </h2>
             <button
               type="button"
               className={styles.dialogClose}
@@ -721,7 +723,9 @@ export function Dialog({
             </button>
           </div>
         ) : (
-          <PanelHeader id={titleId}>{title}</PanelHeader>
+          <h2 id={titleId} className={styles.dialogTitle}>
+            {title}
+          </h2>
         )}
         {children && <div className={styles.confirmActions}>{children}</div>}
       </div>

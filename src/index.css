@@ -1,23 +1,53 @@
 :root {
+  /* ---------- Color: papel de cuadernola y tinta negra ----------
+     La base son estos dos colores. El color queda para los datos: los
+     avatares, los porcentajes y los trofeos. */
   --paper: #f7f4ea;
   --ink: #1c1c1c;
+  --paper-press: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  /* Trazos sobre el papel: renglón (muy tenue), línea fina, línea marcada. */
   --line: rgba(28, 28, 28, 0.1);
-  --line-strong: rgba(28, 28, 28, 0.45);
   --line-thin: rgba(28, 28, 28, 0.18);
+  --line-strong: rgba(28, 28, 28, 0.45);
+  /* Trazos sobre la tinta. */
   --line-paper: rgba(247, 244, 234, 0.18);
   --grid-line-paper: rgba(247, 244, 234, 0.3);
-  --panel: #dedacd;
-  --panel-deep: #cfcabb;
-  --radius: 14px;
+  /* Texto secundario con contraste suficiente sobre el papel (≈5:1). */
+  --ink-muted: color-mix(in srgb, var(--ink) 68%, var(--paper));
+  /* Lo mismo, para texto crema sobre fondo negro. */
+  --paper-muted: color-mix(in srgb, var(--paper) 70%, var(--ink));
+  /* Fondo de barras y anillos de porcentaje. */
+  --track: color-mix(in srgb, var(--ink) 14%, transparent);
+  /* Trofeos del ranking: oro, plata y bronce. */
+  --trophy-gold: #e2b83b;
+  --trophy-silver: #c9ced6;
+  --trophy-bronze: #c8803f;
+  --disabled-opacity: 0.4;
+
+  /* ---------- Formas ----------
+     Esquinas apenas redondeadas, como un recorte de papel: los controles no son
+     píldoras. Los círculos quedan para los avatares. */
+  --radius: 8px;
+  --radius-sm: 4px;
   --radius-pill: 999px;
-  --tap-height: 52px;
-  --row-height: 40px;
-  --symbol-block: calc(var(--row-height) * 3);
-  --divider-width: 1px;
+
+  /* ---------- Trazos (ver requisitos §12.1) ---------- */
   --rule-width: 3px;
   --border-width: 2px;
   --hairline-width: 1px;
+  --divider-width: 1px;
+
+  /* ---------- Medidas ---------- */
+  --tap-min: 44px;
+  --tap-height: 52px;
+  --control-height: 48px;
+  --header-height: 56px;
+  --row-height: 40px;
+  --symbol-block: calc(var(--row-height) * 3);
   --row-gap: 6px;
+  --icon-sm: 18px;
+  --icon-md: 22px;
+  --icon-lg: 26px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -26,6 +56,14 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
+
+  /* ---------- Tipografía ----------
+     Una sola familia: Barlow para el texto y Barlow Condensed (la versión
+     angosta, de marcador) para títulos y números. Las dos van dentro de la app
+     (@fontsource), así funcionan sin conexión. */
+  --font-text: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
 
   /* Escala tipográfica: todo font-size sale de aquí. */
   --text-xs: 12px;
@@ -33,53 +71,34 @@
   --text-md: 16px;
   --text-lg: 18px;
   --text-xl: 22px;
-  --text-2xl: 28px;
-  --text-3xl: 42px;
+  --text-2xl: 30px;
+  --text-3xl: 44px;
+  --text-4xl: 64px;
+  --text-5xl: 88px;
 
   /* Interletrado: sutil (textos), amplio (botones/títulos) y versales (etiquetas). */
-  --tracking-tight: 0.4px;
-  --tracking-wide: 1px;
-  --tracking-caps: 2px;
+  --tracking-tight: 0.2px;
+  --tracking-wide: 0.8px;
+  --tracking-caps: 1.6px;
 
-  /* Texto secundario con contraste suficiente sobre el papel (≈5:1). */
-  --ink-muted: color-mix(in srgb, var(--ink) 68%, var(--paper));
-  /* Lo mismo, para texto crema sobre fondo negro. */
-  --paper-muted: color-mix(in srgb, var(--paper) 70%, var(--ink));
-  --disabled-opacity: 0.4;
-  /* Trofeos del ranking: oro, plata y bronce. */
-  --trophy-gold: #e2b83b;
-  --trophy-silver: #c9ced6;
-  --trophy-bronze: #c8803f;
-  /* Fondo de barras y anillos de porcentaje. */
-  --track: color-mix(in srgb, var(--ink) 14%, transparent);
-
-  --tap-min: 44px;
-  --header-height: 56px;
-  /* Abajo, el espacio justo para la barra de inicio del teléfono (si la hay) o,
-     si no, el margen de siempre. */
-  --footer-bottom: max(var(--space-5), env(safe-area-inset-bottom, 0px));
-  --footer-height: calc(
-    var(--space-5) + var(--tap-height) + var(--rule-width) +
-      var(--footer-bottom)
-  );
-  --shadow-raised: 0 10px 24px color-mix(in srgb, var(--ink) 35%, transparent);
-
-  /* Letra con carácter (condensada, de marcador) para títulos y números; el
-     texto común usa la del sistema. Va dentro de la app (@fontsource). */
-  --font-display: 'Barlow Condensed', system-ui, sans-serif;
-
-  /* Contador: números grandes del marcador, esquinas chicas, movimiento breve
-     con frenada suave (confirma la acción sin hacer esperar). */
-  --text-4xl: 64px;
-  --radius-sm: 4px;
-  --space-10: 40px;
+  /* ---------- Movimiento ----------
+     Breve y con frenada suave: confirma la acción sin hacer esperar. */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --duration-fast: 110ms;
   --duration: 180ms;
 
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Abajo, el espacio justo para la barra de inicio del teléfono (si la hay) o,
+     si no, el margen de siempre. */
+  --footer-bottom: max(var(--space-4), env(safe-area-inset-bottom, 0px));
+  --footer-height: calc(
+    var(--space-4) + var(--tap-height) + var(--rule-width) +
+      var(--footer-bottom)
+  );
+  --shadow-raised: 0 12px 32px color-mix(in srgb, var(--ink) 22%, transparent);
+
+  font-family: var(--font-text);
   font-size: 16px;
-  line-height: 1.4;
+  line-height: 1.45;
   color-scheme: light;
   color: var(--ink);
   background: var(--paper);
@@ -163,7 +182,10 @@ p {
   margin: 0;
 }
 
-button {
+button,
+input,
+textarea,
+select {
   font-family: inherit;
 }
 

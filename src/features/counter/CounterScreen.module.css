@@ -249,8 +249,8 @@
   justify-content: center;
   width: var(--tap-height);
   height: var(--tap-height);
-  border-radius: 50%;
-  border: var(--border-width) solid var(--paper);
+  border-radius: var(--radius);
+  border: var(--hairline-width) solid var(--line-paper);
   background: transparent;
   color: var(--paper);
   cursor: pointer;
@@ -269,7 +269,7 @@
 .pill {
   position: relative;
   display: flex;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
   overflow: hidden;
   border: var(--border-width) solid var(--paper);
   background: var(--paper);
