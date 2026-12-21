@@ -5,7 +5,8 @@ import type {
   ReactNode,
 } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
-import { AvatarSilhouette, CloseIcon, DotsIcon, MenuIcon } from './Icons'
+import { CloseIcon, DotsIcon, MenuIcon } from './Icons'
+import { initials } from '../features/groups/avatar'
 import styles from './ui.module.css'
 
 function cx(...values: Array<string | false | undefined>): string {
@@ -130,11 +131,15 @@ export function HeaderMenu({
     if (!open) {
       return
     }
+    // Tocar afuera solo cierra el menú: ese toque no llega a lo que está
+    // debajo (por ejemplo, no suma un punto en el contador). Por eso se escucha
+    // en la fase de captura, antes que nadie.
     const handlePointerDown = (event: PointerEvent) => {
       if (
         containerRef.current &&
         !containerRef.current.contains(event.target as Node)
       ) {
+        event.stopPropagation()
         setOpen(false)
       }
     }
@@ -143,10 +148,10 @@ export function HeaderMenu({
         setOpen(false)
       }
     }
-    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('pointerdown', handlePointerDown, true)
     document.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('pointerdown', handlePointerDown, true)
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [open])
@@ -418,6 +423,7 @@ interface AvatarProps {
 }
 
 export function Avatar({ name, color, src, size = 40 }: AvatarProps) {
+  const label = initials(name)
   if (src) {
     return (
       <img
@@ -435,7 +441,14 @@ export function Avatar({ name, color, src, size = 40 }: AvatarProps) {
       aria-label={name}
       style={{ width: size, height: size, background: color }}
     >
-      <AvatarSilhouette size={Math.round(size * 0.62)} />
+      {/* Las iniciales se dibujan con CSS (content: attr(...)): no son texto de
+          la fila, el nombre ya está en aria-label y al lado del avatar. */}
+      <span
+        className={styles.avatarInitials}
+        aria-hidden="true"
+        data-initials={label}
+        style={{ fontSize: Math.round(size * (label.length > 1 ? 0.4 : 0.46)) }}
+      />
     </span>
   )
 }
@@ -706,7 +719,9 @@ export function Dialog({
       >
         {closeButton ? (
           <div className={styles.dialogHeadRow}>
-            <PanelHeader id={titleId}>{title}</PanelHeader>
+            <h2 id={titleId} className={styles.dialogTitle}>
+              {title}
+            </h2>
             <button
               type="button"
               className={styles.dialogClose}
@@ -717,7 +732,9 @@ export function Dialog({
             </button>
           </div>
         ) : (
-          <PanelHeader id={titleId}>{title}</PanelHeader>
+          <h2 id={titleId} className={styles.dialogTitle}>
+            {title}
+          </h2>
         )}
         {children && <div className={styles.confirmActions}>{children}</div>}
       </div>
@@ -778,11 +795,15 @@ export function OverflowMenu({ label, items }: OverflowMenuProps) {
     if (!open) {
       return
     }
+    // Tocar afuera solo cierra el menú: ese toque no llega a lo que está
+    // debajo (por ejemplo, no suma un punto en el contador). Por eso se escucha
+    // en la fase de captura, antes que nadie.
     const handlePointerDown = (event: PointerEvent) => {
       if (
         containerRef.current &&
         !containerRef.current.contains(event.target as Node)
       ) {
+        event.stopPropagation()
         setOpen(false)
       }
     }
@@ -791,10 +812,10 @@ export function OverflowMenu({ label, items }: OverflowMenuProps) {
         setOpen(false)
       }
     }
-    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('pointerdown', handlePointerDown, true)
     document.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('pointerdown', handlePointerDown, true)
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [open])

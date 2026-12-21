@@ -253,22 +253,28 @@ export function StartGroupGameScreen() {
                 <CloseIcon size={18} />
               </button>
             )}
-            <button
-              type="button"
-              className={inNos ? styles.sideOn : styles.side}
-              aria-label={inNos ? 'Eliminar de Nosotros' : 'Agregar a Nosotros'}
-              onClick={() => toggleMember(person.id, 'nos')}
-            >
-              N
-            </button>
-            <button
-              type="button"
-              className={inEllos ? styles.sideOn : styles.side}
-              aria-label={inEllos ? 'Eliminar de Ellos' : 'Agregar a Ellos'}
-              onClick={() => toggleMember(person.id, 'ellos')}
-            >
-              E
-            </button>
+            <span className={styles.sides}>
+              <button
+                type="button"
+                className={inNos ? styles.sideOn : styles.side}
+                aria-label={
+                  inNos ? 'Eliminar de Nosotros' : 'Agregar a Nosotros'
+                }
+                aria-pressed={inNos}
+                onClick={() => toggleMember(person.id, 'nos')}
+              >
+                Nos
+              </button>
+              <button
+                type="button"
+                className={inEllos ? styles.sideOn : styles.side}
+                aria-label={inEllos ? 'Eliminar de Ellos' : 'Agregar a Ellos'}
+                aria-pressed={inEllos}
+                onClick={() => toggleMember(person.id, 'ellos')}
+              >
+                Ellos
+              </button>
+            </span>
           </span>
         </div>
       </div>

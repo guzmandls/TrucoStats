@@ -1,14 +1,14 @@
-import { Fragment } from 'react'
 import { TallyMark } from './TallyMark'
 import { useJustDrawn } from './useJustDrawn'
+import { slotPosition, type SheetLayout } from './sheetLayout'
 import styles from './ScoreMarks.module.css'
 
 interface ScoreMarksProps {
   points: number
-  spacerIndex: number | null
+  layout: SheetLayout
 }
 
-export function ScoreMarks({ points, spacerIndex }: ScoreMarksProps) {
+export function ScoreMarks({ points, layout }: ScoreMarksProps) {
   const justDrawn = useJustDrawn(points)
   const fullMarks = Math.floor(points / 5)
   const partial = points % 5
@@ -21,12 +21,27 @@ export function ScoreMarks({ points, spacerIndex }: ScoreMarksProps) {
     filled.push(partial)
   }
 
+  const mark = (layout.block * 2) / 3
+
   return (
-    <div className={styles.marks}>
-      {filled.map((segments, index) => (
-        <Fragment key={index}>
-          {index === spacerIndex && <div className={styles.spacer} />}
-          <div className={styles.block}>
+    <div className={styles.marks} aria-hidden="true">
+      {filled.map((segments, index) => {
+        const { top, column } = slotPosition(layout, index)
+        return (
+          <div
+            key={index}
+            className={styles.block}
+            data-column={column}
+            style={{
+              top: top + layout.block / 3,
+              width: mark,
+              height: mark,
+              left:
+                layout.columns === 2
+                  ? `calc(${column === 0 ? 25 : 75}% - ${mark / 2}px)`
+                  : `calc(50% - ${mark / 2}px)`,
+            }}
+          >
             <TallyMark
               filled={segments}
               drawing={
@@ -36,8 +51,8 @@ export function ScoreMarks({ points, spacerIndex }: ScoreMarksProps) {
               }
             />
           </div>
-        </Fragment>
-      ))}
+        )
+      })}
     </div>
   )
 }

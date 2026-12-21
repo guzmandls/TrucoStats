@@ -9,7 +9,6 @@ const SEGMENTS: ReadonlyArray<string> = [
   'M4 36 L36 36',
   'M4 36 L36 4',
 ]
-const DIAGONAL = 4
 
 interface TallyMarkProps {
   filled: number
@@ -27,7 +26,6 @@ export function TallyMark({ filled, drawing = null }: TallyMarkProps) {
           pathLength={1}
           className={[
             index < filled ? styles.drawn : styles.empty,
-            index === DIAGONAL ? styles.diagonal : '',
             index === drawing ? styles.drawing : '',
           ].join(' ')}
         />

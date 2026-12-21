@@ -5,6 +5,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
+import { HOLD_DELAY, REPEAT_START, nextInterval } from '../lib/holdRepeat'
 
 interface HoldButtonProps {
   onStart: () => void
@@ -14,11 +15,6 @@ interface HoldButtonProps {
   ariaLabel?: string
   children: ReactNode
 }
-
-const HOLD_DELAY = 300
-const MAX_INTERVAL = 150
-const MIN_INTERVAL = 50
-const ACCELERATION = 4
 
 export function HoldButton({
   onStart,
@@ -30,7 +26,7 @@ export function HoldButton({
 }: HoldButtonProps) {
   const holdTimeout = useRef<number | null>(null)
   const repeatTimeout = useRef<number | null>(null)
-  const delay = useRef(MAX_INTERVAL)
+  const delay = useRef(REPEAT_START)
   const pressed = useRef(false)
   const onStartRef = useRef(onStart)
   const onEndRef = useRef(onEnd)
@@ -44,7 +40,7 @@ export function HoldButton({
   useEffect(() => {
     repeatRef.current = () => {
       onStartRef.current()
-      delay.current = Math.max(MIN_INTERVAL, delay.current - ACCELERATION)
+      delay.current = nextInterval(delay.current)
       repeatTimeout.current = window.setTimeout(() => {
         repeatRef.current()
       }, delay.current)
@@ -78,7 +74,7 @@ export function HoldButton({
       }
       event.preventDefault()
       pressed.current = true
-      delay.current = MAX_INTERVAL
+      delay.current = REPEAT_START
       onStartRef.current()
       holdTimeout.current = window.setTimeout(() => {
         repeatRef.current()

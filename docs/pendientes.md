@@ -51,6 +51,22 @@ La **versión 1** quedó completa el 22/10/2026 (ver el resumen al principio de
   (`clearGame` en `StartGroupGameScreen.start`). No hay enlace directo que lo
   provoque, pero es una vía posible de pérdida de datos.
 
+## Rediseño de papel y tinta (rama feat/rediseno-ui-ux)
+
+- Probar en celulares reales los gestos del contador: en el navegador se
+  probaron con toques simulados, no en un iPhone ni en un Android de verdad.
+  Revisar en especial que en el iPhone mantener apretado no abra la lupa ni el
+  menú del sistema, y si la distancia para restar (32 px) y el ritmo de la
+  repetición se sienten bien.
+- La vibración (`navigator.vibrate`) no existe en el iPhone (Safari no la
+  ofrece): ahí la respuesta es solo visual.
+- La pantalla de una partida compartida en vivo se revisó con una respuesta
+  simulada del servidor (en juego y terminada); la del grupo usa los mismos
+  componentes. Conviene mirarlas también con una partida real.
+- En tablets y computadoras el contador ocupa todo el ancho; los cuadrados
+  tienen un tamaño máximo, así que en pantallas muy grandes sobra espacio
+  alrededor.
+
 ## Calidad de código
 
 - `npm run lint` y `prettier --check .` pasan sin avisos (se resolvieron los 4

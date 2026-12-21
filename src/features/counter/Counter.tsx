@@ -1,45 +1,113 @@
-import { type RefObject } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react'
+import type { Team } from './counterLogic'
 import { ScoreMarks } from './ScoreMarks'
+import { sheetLayout, slotPosition } from './sheetLayout'
 import { type CounterController } from './useCounter'
 import styles from './Counter.module.css'
 
-interface CounterProps {
-  // Solo se usan el objetivo, si empezó y los puntos: así también sirve para
-  // mirar una partida en vivo desde otro celular.
-  counter: Pick<CounterController, 'target' | 'started' | 'points'>
-  drawingRef: RefObject<HTMLDivElement | null>
+export interface CounterGestures {
+  bind: (team: Team) => HTMLAttributes<HTMLElement>
+  pressedTeam: Team | null
+  repeating: boolean
 }
 
-export function Counter({ counter, drawingRef }: CounterProps) {
-  const { target, started } = counter
-  const nos = counter.points('nos')
-  const ellos = counter.points('ellos')
+interface CounterProps {
+  // Solo se usan el objetivo, si empezó y los puntos: así también sirve para
+  // mirar una partida en vivo desde otro celular (sin gestos).
+  counter: Pick<CounterController, 'target' | 'started' | 'points'>
+  // Gestos para anotar: solo los recibe quien puede cambiar el marcador.
+  gestures?: CounterGestures
+  // Texto breve sobre la hoja vacía (cómo se anota).
+  hint?: ReactNode
+}
 
-  const halfSymbols = Math.round(target / 2 / 5)
-  const halfway =
-    started && halfSymbols > 0 && (nos > target / 2 || ellos > target / 2)
-  const spacerIndex = halfway ? halfSymbols : null
+const TEAMS: Team[] = ['nos', 'ellos']
+const TEAM_LABELS: Record<Team, string> = { nos: 'Nosotros', ellos: 'Ellos' }
+
+export function Counter({ counter, gestures, hint }: CounterProps) {
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({ width: 0, height: 0 })
+
+  useLayoutEffect(() => {
+    const element = sheetRef.current
+    if (!element) {
+      return
+    }
+    const measure = () =>
+      setSize({ width: element.clientWidth, height: element.clientHeight })
+    measure()
+    if (typeof ResizeObserver === 'undefined') {
+      return
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  // Sin medidas (por ejemplo, en las pruebas) se usa un tamaño razonable.
+  const layout = sheetLayout(
+    counter.target,
+    size.height || 600,
+    (size.width || 390) / 2,
+  )
+  const row = layout.block / 3
+  const halfwayTop =
+    layout.columns === 1 && layout.half > 0
+      ? slotPosition(layout, layout.half).top
+      : null
 
   return (
-    <div className={styles.drawing} ref={drawingRef}>
-      <div className={styles.inner}>
-        <div className={styles.column}>
-          <ScoreMarks points={nos} spacerIndex={spacerIndex} />
-        </div>
-
-        <div className={styles.column}>
-          <ScoreMarks points={ellos} spacerIndex={spacerIndex} />
-        </div>
-
-        {halfway && (
+    <div
+      className={styles.sheet}
+      ref={sheetRef}
+      style={{ '--row-height': `${row}px` } as CSSProperties}
+      data-columns={layout.columns}
+    >
+      {TEAMS.map((team) => {
+        const pressed = gestures?.pressedTeam === team
+        return (
           <div
-            className={styles.halfLine}
-            style={{
-              top: `calc(var(--symbol-block) * ${halfSymbols} + var(--row-height))`,
-            }}
-          />
-        )}
-      </div>
+            key={team}
+            className={[
+              styles.half,
+              gestures ? styles.interactive : '',
+              pressed ? styles.pressed : '',
+              pressed && gestures?.repeating ? styles.repeating : '',
+            ].join(' ')}
+            data-testid={`zone-${team}`}
+            aria-label={gestures ? `Hoja de ${TEAM_LABELS[team]}` : undefined}
+            {...gestures?.bind(team)}
+          >
+            {layout.columns === 2 && <span className={styles.splitLine} />}
+            <ScoreMarks points={counter.points(team)} layout={layout} />
+          </div>
+        )
+      })}
+
+      {halfwayTop !== null && (
+        <div
+          className={styles.halfLine}
+          style={{ top: halfwayTop }}
+          aria-hidden="true"
+        >
+          {/* La línea de la mitad separa las malas de las buenas. */}
+          <span className={styles.halfLabel} data-side="malas">
+            Malas
+          </span>
+          <span className={styles.halfLabel} data-side="buenas">
+            Buenas
+          </span>
+        </div>
+      )}
+
+      {hint && !counter.started && <p className={styles.hint}>{hint}</p>}
     </div>
   )
 }

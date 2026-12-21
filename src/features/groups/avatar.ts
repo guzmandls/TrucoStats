@@ -3,26 +3,32 @@ const PALETTE_SIZE = 16
 // repetir, y los primeros integrantes quedan con tonos bien separados.
 const COLOR_STEP = 7
 
-function hslToHex(hue: number, saturation: number, lightness: number): string {
-  const s = saturation / 100
-  const l = lightness / 100
-  const k = (n: number) => (n + hue / 30) % 12
-  const a = s * Math.min(l, 1 - l)
-  const channel = (n: number) =>
-    l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))
-  const toHex = (value: number) =>
-    Math.round(value * 255)
+const INK = [0x1c, 0x1c, 0x1c]
+const PAPER = [0xf7, 0xf4, 0xea]
+
+function mix(amount: number): string {
+  const channel = (index: number) =>
+    Math.round(INK[index] + (PAPER[index] - INK[index]) * amount)
       .toString(16)
       .padStart(2, '0')
-  return `#${toHex(channel(0))}${toHex(channel(8))}${toHex(channel(4))}`
+  return `#${channel(0)}${channel(1)}${channel(2)}`
 }
 
-// 16 tonos repartidos por el círculo cromático; los vecinos alternan la
-// luminosidad para distinguirse aun cuando el tono se parezca. Todos son lo
-// bastante oscuros como para que la silueta clara se lea.
+// La app no usa colores de acento: los avatares sin foto son tinta en 16
+// intensidades (de la tinta pura a una tinta aguada), y cada integrante se
+// reconoce por sus iniciales. Todas las intensidades son lo bastante oscuras
+// para que las iniciales en crema se lean (contraste de 5:1 o más).
 const PALETTE = Array.from({ length: PALETTE_SIZE }, (_, index) =>
-  hslToHex((index * 360) / PALETTE_SIZE, 55, index % 2 === 0 ? 38 : 46),
+  mix((index * 0.34) / (PALETTE_SIZE - 1)),
 )
+
+// Iniciales para el avatar: la primera letra de las dos primeras palabras
+// ("Maximiliano Fernández" → "MF") o, con una sola palabra, su primera letra.
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  const letters = words.slice(0, 2).map((word) => Array.from(word)[0] ?? '')
+  return letters.join('').toLocaleUpperCase('es') || '?'
+}
 
 function hash(value: string): number {
   let result = 0

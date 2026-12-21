@@ -52,7 +52,7 @@ function pressButton(label: string) {
 
 async function playUntilVictory(points: number) {
   for (let i = 0; i < points; i += 1) {
-    pressButton('N')
+    pressButton('Sumar a Nosotros')
   }
 }
 
@@ -125,8 +125,10 @@ describe('flujo completo de partida', () => {
     expect(
       screen.getByRole('button', { name: /reanudar partida/i }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'N' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'E' })).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: 'Sumar a Nosotros' }),
+    ).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Sumar a Ellos' })).toBeEnabled()
 
     fireEvent.click(screen.getByRole('button', { name: /reanudar partida/i }))
     expect(
@@ -138,7 +140,7 @@ describe('flujo completo de partida', () => {
     renderCounter()
     fireEvent.click(screen.getByRole('button', { name: /pausar partida/i }))
 
-    pressButton('N')
+    pressButton('Sumar a Nosotros')
 
     expect(screen.getByTestId('score-nos')).toHaveTextContent('1')
     expect(
@@ -152,10 +154,12 @@ describe('flujo completo de partida', () => {
 
   it('deshacer con la partida pausada no la reanuda', () => {
     renderCounter()
-    pressButton('N')
+    pressButton('Sumar a Nosotros')
     fireEvent.click(screen.getByRole('button', { name: /pausar partida/i }))
 
-    const undo = screen.getByRole('button', { name: /deshacer nosotros/i })
+    const undo = screen.getByRole('button', {
+      name: /deshacer jugada de nosotros/i,
+    })
     fireEvent.pointerDown(undo)
     fireEvent.pointerUp(undo)
 

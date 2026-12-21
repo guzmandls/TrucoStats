@@ -46,10 +46,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-6);
-  background: color-mix(in srgb, var(--ink) 45%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  padding: var(--space-5);
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  animation: fade-in var(--duration) var(--ease-out);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 .dialog {
@@ -57,11 +76,12 @@
   max-width: 400px;
   display: flex;
   flex-direction: column;
-  border: var(--border-width) solid var(--ink);
+  border: 0;
   border-radius: var(--radius);
   background: var(--paper);
   overflow: hidden;
   box-shadow: var(--shadow-raised);
+  animation: rise-in var(--duration) var(--ease-out);
 }
 
 .overflow {
@@ -94,12 +114,12 @@
   top: calc(100% - var(--space-2));
   right: calc(var(--space-3) * -1);
   z-index: 15;
-  min-width: 200px;
+  min-width: 220px;
   background: var(--ink);
-  border: var(--hairline-width) solid var(--line-paper);
   border-radius: var(--radius);
   box-shadow: var(--shadow-raised);
   overflow: hidden;
+  animation: drop-in var(--duration-fast) var(--ease-out);
 }
 
 /* Hacia arriba del botón, cuando abajo no entra. */
@@ -111,14 +131,14 @@
 .overflowItem {
   display: block;
   width: 100%;
-  min-height: var(--tap-min);
+  min-height: var(--tap-height);
   padding: 0 var(--space-4);
   border: 0;
   background: transparent;
   color: var(--paper);
   font-family: inherit;
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
 }
@@ -146,6 +166,19 @@
   flex: 1;
 }
 
+/* Título del diálogo: banda negra con letra crema. */
+.dialogTitle {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-tight);
+}
+
 .dialogClose {
   display: flex;
   align-items: center;
@@ -167,7 +200,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3);
+  padding: var(--space-4);
 }
 
 /* ---------- Cabecera de pantalla ---------- */
@@ -181,7 +214,6 @@
   padding: 0 0 0 var(--space-4);
   background: var(--ink);
   color: var(--paper);
-  border-bottom: var(--rule-width) solid var(--paper);
 }
 
 .headerMenu {
@@ -196,11 +228,14 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  min-width: 260px;
+  min-width: 264px;
   max-width: 100%;
+  padding-bottom: var(--space-2);
   background: var(--ink);
   border-top: var(--hairline-width) solid var(--line-paper);
+  border-bottom-left-radius: var(--radius);
   box-shadow: var(--shadow-raised);
+  animation: drop-in var(--duration-fast) var(--ease-out);
 }
 
 .headerMenuItem {
@@ -208,14 +243,14 @@
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: var(--header-height);
+  min-height: var(--tap-height);
   padding: 0 var(--space-5);
   border: 0;
   background: transparent;
   color: var(--paper);
   font-family: inherit;
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--tracking-tight);
   text-align: left;
   text-decoration: none;
@@ -227,12 +262,12 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--header-height);
+  min-height: var(--tap-height);
   margin: 0;
   padding: 0 var(--space-5);
   color: var(--paper-muted);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--tracking-tight);
 }
 
@@ -241,6 +276,8 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
+  width: var(--icon-md);
+  color: var(--paper-muted);
 }
 
 .headerMenuItem + .headerMenuItem {
@@ -276,27 +313,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--tap-min);
+  min-height: var(--tap-height);
   padding: var(--space-2) var(--space-2);
   border: 0;
   background: transparent;
-  color: var(--paper);
+  color: var(--paper-muted);
   font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
   cursor: pointer;
+  transition:
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
 }
 
-/* Dos pestañas inactivas (negras) contiguas llevan una línea crema entre ellas. */
+/* Dos pestañas inactivas (negras) contiguas llevan una línea fina entre ellas. */
 .tab + .tab {
-  border-left: var(--rule-width) solid var(--paper);
+  border-left: var(--hairline-width) solid var(--line-paper);
 }
 
+/* La activa es una lengüeta de papel que sale de la barra de tinta. */
 .tabActive {
-  border-top: var(--rule-width) solid var(--ink);
-  border-bottom: var(--rule-width) solid var(--ink);
+  border-radius: var(--radius) var(--radius) 0 0;
   background: var(--paper);
   color: var(--ink);
 }
@@ -319,9 +359,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-lg);
-  font-weight: 700;
-  letter-spacing: var(--tracking-wide);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
 }
 
 /* Título que se puede tocar: se ve igual que el título común. */
@@ -361,14 +401,12 @@
   display: flex;
   align-items: stretch;
   margin-left: calc(var(--space-4) * -1);
-  margin-right: var(--space-4);
-  border-right: var(--rule-width) solid var(--paper);
+  margin-right: var(--space-1);
 }
 
 .headerTrailing {
   align-self: stretch;
   display: flex;
-  border-left: var(--rule-width) solid var(--paper);
 }
 
 .headerIconLink {
@@ -383,7 +421,7 @@
   color: var(--paper);
   text-decoration: none;
   cursor: pointer;
-  transition: opacity 120ms ease;
+  transition: background-color var(--duration-fast) ease;
 }
 
 .headerIconLink:hover {
@@ -404,7 +442,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: var(--tracking-caps);
-  color: var(--ink);
+  color: var(--ink-muted);
 }
 
 /* ---------- Campos de formulario ---------- */
@@ -446,30 +484,26 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: var(--tracking-caps);
-  color: var(--ink);
+  color: var(--ink-muted);
 }
 
-/* ---------- Panel con cabecera negra ---------- */
+/* ---------- Panel: título con una raya de tinta debajo ---------- */
 
 .panel {
   display: flex;
   flex-direction: column;
-  border: var(--border-width) solid var(--ink);
-  border-radius: var(--radius);
   background: transparent;
-  overflow: hidden;
 }
 
 .panelHeader {
   font-family: var(--font-display);
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: var(--text-md);
-  font-weight: 700;
+  padding: 0 0 var(--space-2);
+  border-bottom: var(--hairline-width) solid var(--ink);
+  color: var(--ink);
+  font-size: var(--text-lg);
+  font-weight: 600;
   letter-spacing: var(--tracking-tight);
-  border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0;
 }
 
 .panel > input {
@@ -556,61 +590,75 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: var(--tap-min);
+  min-height: var(--tap-height);
   padding: 0 var(--space-4);
 }
 
 .statLabel {
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
+  color: var(--ink-muted);
 }
 
 .statValue {
-  font-size: var(--text-sm);
+  font-size: var(--text-xl);
   font-weight: 600;
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Secciones full-bleed ---------- */
+/* ---------- Secciones ---------- */
 
-/* Cada sección es una tarjeta con margen: banda negra con el título y el
-   contenido sobre crema. */
+/* En los formularios cada sección es un apartado de planilla: el título en
+   versalitas con una raya de tinta debajo y el contenido sobre el papel, sin
+   recuadro. El contenido llega hasta los bordes (sus propios márgenes lo
+   alinean con el título). */
 .section {
   display: flex;
   flex-direction: column;
-  border: var(--border-width) solid var(--ink);
-  border-radius: var(--radius);
-  overflow: hidden;
   background: var(--paper);
 }
 
-/* En las pantallas de borde a borde (estadísticas) la sección ocupa todo el
-   ancho, sin marco ni esquinas redondeadas. */
-.contentFlush .section {
-  border-width: 0 0 var(--border-width);
-  border-radius: 0;
+.content > .section + .section {
+  margin-top: var(--space-2);
 }
 
-/* Los totales siguen siendo bloques sueltos, con margen, entre las secciones. */
+.content:not(.contentFlush) .sectionBody {
+  margin-inline: calc(var(--space-4) * -1);
+}
+
+/* En las pantallas de borde a borde (estadísticas) la sección ocupa todo el
+   ancho y el título va en una banda negra. */
+.contentFlush .section {
+  border-bottom: var(--hairline-width) solid var(--line-thin);
+}
+
+/* Los totales ocupan una franja entre las secciones. */
 .contentFlush > .figures {
   flex: 0 0 auto;
-  margin: var(--space-4);
+  border-bottom: var(--hairline-width) solid var(--line-thin);
 }
 
 .sectionHead {
   font-family: var(--font-display);
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  background: var(--ink);
-  color: var(--paper);
-  border-bottom: var(--rule-width) solid var(--paper);
+  min-height: var(--tap-min);
+  padding: var(--space-2) 0;
+  border-bottom: var(--hairline-width) solid var(--ink);
+  color: var(--ink);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: var(--tracking-caps);
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.contentFlush .sectionHead {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 0;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 /* Botón de ayuda: el círculo es chico, pero el área tocable llega al mínimo
@@ -621,7 +669,7 @@
   justify-content: center;
   min-width: var(--tap-min);
   min-height: var(--tap-min);
-  margin: calc(var(--space-3) * -1) calc(var(--space-4) * -1)
+  margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1)
     calc(var(--space-3) * -1) 0;
   padding: 0;
   border: 0;
@@ -644,7 +692,7 @@
 }
 
 .sectionHelp:focus-visible {
-  outline: var(--border-width) solid var(--paper);
+  outline: var(--border-width) solid currentColor;
   outline-offset: calc(var(--border-width) * -1);
 }
 
@@ -662,31 +710,37 @@
 /* Mensaje de "no hay nada todavía": centrado y con aire para que se note. */
 .emptyNote {
   margin: 0;
-  padding: var(--space-8) var(--space-4);
+  padding: var(--space-10) var(--space-6);
   text-align: center;
-  font-size: var(--text-md);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: var(--tracking-tight);
   color: var(--ink-muted);
 }
 
+/* Aviso: una nota al margen, con una raya de tinta a la izquierda. */
 .notice {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius);
-  background: var(--track);
+  border-left: var(--rule-width) solid var(--ink);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--paper-shade);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 /* ---------- Figuras y filas de datos ---------- */
 
+/* Cifras grandes lado a lado, separadas por una línea fina, como columnas de
+   una planilla. */
 .figures {
   flex: 1;
   min-width: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: var(--space-3);
 }
 
 .figure {
@@ -695,17 +749,19 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-2);
-  border-radius: var(--radius);
-  background: var(--ink);
-  color: var(--paper);
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-2) var(--space-4);
+  color: var(--ink);
   text-align: center;
 }
 
+.figure + .figure {
+  border-left: var(--hairline-width) solid var(--line-thin);
+}
+
 .figureValue {
-  font-size: var(--text-2xl);
-  font-weight: 800;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   line-height: 1;
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
@@ -713,11 +769,11 @@
 
 .figureLabel {
   font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  letter-spacing: var(--tracking-wide);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--paper-muted);
+  color: var(--ink-muted);
 }
 
 .statLink {
@@ -745,9 +801,18 @@
   color: var(--paper);
   line-height: 1;
   user-select: none;
-  border: var(--hairline-width) solid
-    color-mix(in srgb, var(--ink) 25%, transparent);
   overflow: hidden;
+}
+
+.avatarInitials {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.avatarInitials::after {
+  content: attr(data-initials);
 }
 
 .avatarStack {
@@ -808,13 +873,15 @@
 
 .input {
   width: 100%;
-  padding: var(--space-3);
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-4);
   border: var(--border-width) solid var(--ink);
   border-radius: var(--radius);
-  background: transparent;
+  background: var(--paper);
   color: var(--ink);
   font-family: inherit;
   font-size: var(--text-md);
+  transition: box-shadow var(--duration-fast) ease;
 }
 
 .input::placeholder {
@@ -823,9 +890,8 @@
 }
 
 .input:focus-visible {
-  outline: var(--border-width) solid var(--ink);
-  outline-offset: 1px;
-  border-color: var(--ink);
+  outline: none;
+  box-shadow: 0 0 0 var(--rule-width) var(--paper-press);
 }
 
 /* ---------- Control de cantidad ---------- */
@@ -839,26 +905,36 @@
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
+  overflow: hidden;
 }
 
 .stepButton {
-  width: var(--tap-min);
-  height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-height);
+  height: var(--control-height);
   border: 0;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: inherit;
-  font-size: var(--text-lg);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
   line-height: 1;
   cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.stepButton:active:not(:disabled) {
+  background: var(--paper-press);
 }
 
 .stepButton:first-of-type {
-  border-radius: calc(var(--radius) - 2px) 0 0 calc(var(--radius) - 2px);
+  border-right: var(--hairline-width) solid var(--line-strong);
 }
 
 .stepButton:last-of-type {
-  border-radius: 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0;
+  border-left: var(--hairline-width) solid var(--line-strong);
 }
 
 .stepButton:disabled {
@@ -867,18 +943,18 @@
 }
 
 .stepButton:focus-visible {
-  outline: var(--border-width) solid var(--paper);
-  outline-offset: -3px;
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: -4px;
 }
 
 .stepValue {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
+  min-width: 64px;
   padding: 0 var(--space-2);
   color: var(--ink);
-  font-size: var(--text-md);
+  font-size: var(--text-2xl);
   font-weight: 600;
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
@@ -893,18 +969,19 @@
   width: 100%;
   min-height: var(--tap-height);
   padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-pill);
-  font-family: inherit;
-  font-size: var(--text-md);
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
   font-weight: 600;
-  letter-spacing: var(--tracking-tight);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    opacity 120ms ease,
-    transform 80ms ease;
+    background-color var(--duration-fast) ease,
+    opacity var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .primary {
@@ -954,7 +1031,7 @@
 /* Al apretar (en el celular no hay "hover"): el botón se hunde un poco y los
    elementos de lista se oscurecen, para que el toque se note. */
 .button:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .secondary:active:not(:disabled),
@@ -989,13 +1066,14 @@
   justify-content: space-between;
   gap: var(--space-3);
   width: 100%;
+  min-height: var(--tap-height);
   padding: var(--space-3) var(--space-4);
   border: var(--border-width) solid var(--ink);
   border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
   text-decoration: none;
-  transition: background-color 120ms ease;
+  transition: background-color var(--duration-fast) ease;
 }
 
 .card:hover {
@@ -1039,7 +1117,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-5) var(--space-4) var(--footer-bottom);
+  padding: var(--space-4) var(--space-4) var(--footer-bottom);
   background: var(--ink);
-  border-top: var(--rule-width) solid var(--paper);
 }

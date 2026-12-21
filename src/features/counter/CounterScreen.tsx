@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   BackIcon,
   CloseIcon,
   GroupPlusIcon,
+  HelpIcon,
   PauseIcon,
   PersonIcon,
   PlayIcon,
+  PlusIcon,
   ShareIcon,
   UndoIcon,
 } from '../../components/Icons'
@@ -22,6 +24,12 @@ import {
 import { HoldButton } from '../../components/HoldButton'
 import { isRegistered, useSession } from '../../lib/session'
 import { Counter } from './Counter'
+import type { Team } from './counterLogic'
+import {
+  useScoreGestures,
+  type ScoreDrag,
+  type ScoreRun,
+} from './useScoreGestures'
 import { ShareLiveDialog } from './ShareLiveDialog'
 import { useLiveBroadcast } from './useLiveBroadcast'
 import { quickContext, type GameContext } from './gameContext'
@@ -63,12 +71,12 @@ export function CounterScreen() {
     [nav],
   )
   const counter = useCounter(nav?.target ?? DEFAULT_TARGET, initialContext)
-  const drawingRef = useRef<HTMLDivElement>(null)
   const live = useLiveBroadcast(counter)
   const [canceling, setCanceling] = useState(false)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [showingHelp, setShowingHelp] = useState(false)
   const session = useSession()
   const canShare = isRegistered(session)
   const inGroup = counter.context.type === 'group' && !!counter.context.groupId
@@ -84,9 +92,21 @@ export function CounterScreen() {
     setSharing(true)
   }
 
-  const nosPoints = counter.points('nos')
-  const ellosPoints = counter.points('ellos')
   const winner = counter.winner
+  // Los gestos sobre la hoja se cortan con cualquier diálogo abierto.
+  const dialogOpen =
+    counter.awaitingConfirmation || canceling || sharing || showingHelp
+  const gestures = useScoreGestures(
+    {
+      add: counter.startIncrement,
+      endAdd: counter.finishIncrement,
+      remove: counter.removePoint,
+      canAdd: (team) =>
+        !counter.hasReached(team) && !counter.awaitingConfirmation,
+      canRemove: (team) => counter.points(team) > 0,
+    },
+    !dialogOpen,
+  )
 
   const handleBack = () => {
     if (
@@ -98,13 +118,6 @@ export function CounterScreen() {
       navigate('/')
     }
   }
-
-  useEffect(() => {
-    const element = drawingRef.current
-    if (element) {
-      element.scrollTop = element.scrollHeight
-    }
-  }, [nosPoints, ellosPoints])
 
   return (
     <div className={styles.screen}>
@@ -143,28 +156,30 @@ export function CounterScreen() {
                 icon: <GroupPlusIcon />,
               },
               { label: 'Ver perfil', to: '/perfil', icon: <PersonIcon /> },
+              {
+                label: 'Cómo anotar',
+                icon: <HelpIcon />,
+                onClick: () => setShowingHelp(true),
+              },
             ]}
             extra={<TargetRow counter={counter} />}
           />
         }
       />
 
-      <div className={styles.namesRow}>
-        <div className={styles.teamHead}>
-          <h2 className={styles.name}>{TEAM_LABELS.nos}</h2>
-          <span className={styles.score} data-testid="score-nos">
-            {nosPoints}
-          </span>
-        </div>
-        <div className={styles.teamHead}>
-          <h2 className={styles.name}>{TEAM_LABELS.ellos}</h2>
-          <span className={styles.score} data-testid="score-ellos">
-            {ellosPoints}
-          </span>
-        </div>
-      </div>
+      <Scoreboard counter={counter} run={gestures.run} drag={gestures.drag} />
 
-      <Counter counter={counter} drawingRef={drawingRef} />
+      <Counter
+        counter={counter}
+        gestures={gestures}
+        hint={
+          <>
+            Tocar una mitad suma un punto.
+            <br />
+            Deslizar hacia abajo lo resta.
+          </>
+        }
+      />
 
       {counter.awaitingConfirmation && winner && (
         <ConfirmDialog
@@ -214,6 +229,8 @@ export function CounterScreen() {
           </Button>
         </Dialog>
       )}
+
+      {showingHelp && <GesturesHelp onClose={() => setShowingHelp(false)} />}
 
       {sharing && canShareLive && counter.context.shareId && (
         <ShareLiveDialog
@@ -275,52 +292,123 @@ function TargetRow({ counter }: { counter: CounterController }) {
   )
 }
 
+// El tanteador: el nombre y los puntos de cada equipo, con el objetivo en el
+// medio. Al anotar aparece un momento cuánto se sumó o restó ("+3"), para no
+// tener que hacer la cuenta mientras se mantiene apretado.
+function Scoreboard({
+  counter,
+  run,
+  drag,
+}: {
+  counter: CounterController
+  run: ScoreRun | null
+  // Mientras se desliza hacia abajo, el −1 aparece junto al puntaje, cada vez
+  // más firme hasta que cuenta.
+  drag: ScoreDrag | null
+}) {
+  return (
+    <div className={styles.scoreboard}>
+      {(['nos', 'ellos'] as Team[]).map((team) => (
+        <div key={team} className={styles.teamHead}>
+          <h2 className={styles.name}>{TEAM_LABELS[team]}</h2>
+          <span className={styles.scoreLine}>
+            <span
+              key={`score-${counter.points(team)}`}
+              className={styles.score}
+              data-testid={`score-${team}`}
+            >
+              {counter.points(team)}
+            </span>
+            {drag?.team === team ? (
+              <span
+                className={styles.run}
+                style={{ opacity: 0.25 + drag.progress * 0.75 }}
+                aria-hidden="true"
+                data-testid={`drag-${team}`}
+              >
+                −1
+              </span>
+            ) : (
+              run?.team === team && (
+                <span
+                  key={`run-${run.tick}`}
+                  className={styles.run}
+                  aria-live="polite"
+                  data-testid={`run-${team}`}
+                >
+                  {run.delta > 0 ? `+${run.delta}` : `−${-run.delta}`}
+                </span>
+              )
+            )}
+          </span>
+        </div>
+      ))}
+      <span
+        className={styles.target}
+        aria-label={`Partida a ${counter.target}`}
+      >
+        <span className={styles.targetCaption}>a</span>
+        {counter.target}
+      </span>
+    </div>
+  )
+}
+
+// Cómo se anota: los gestos y los botones, en una tabla breve.
+function GesturesHelp({ onClose }: { onClose: () => void }) {
+  return (
+    <Dialog title="Cómo anotar" onClose={onClose} closeButton>
+      <dl className={styles.gestures}>
+        <dt>Tocar una mitad</dt>
+        <dd>Suma un punto a ese equipo.</dd>
+        <dt>Mantener apretado</dt>
+        <dd>Suma de a uno, cada vez más rápido, hasta soltar.</dd>
+        <dt>Deslizar hacia abajo</dt>
+        <dd>Resta un punto.</dd>
+        <dt>Deslizar y mantener</dt>
+        <dd>Resta de a uno hasta soltar.</dd>
+        <dt>
+          <UndoIcon size={20} /> Deshacer
+        </dt>
+        <dd>Quita la última jugada entera de ese equipo.</dd>
+      </dl>
+      <Button onClick={onClose}>Entendido</Button>
+    </Dialog>
+  )
+}
+
 interface BottomBarProps {
   counter: ReturnType<typeof useCounter>
   locked: boolean
 }
 
+// Botones para anotar sin gestos: sumar (se puede mantener apretado) y
+// deshacer la última jugada, uno de cada lado, debajo de su equipo.
 function BottomBar({ counter, locked }: BottomBarProps) {
   return (
     <footer className={styles.bottomBar}>
-      <HoldButton
-        className={styles.undo}
-        ariaLabel={`Deshacer ${TEAM_LABELS.nos}`}
-        onStart={() => counter.undoTeam('nos')}
-        onEnd={() => undefined}
-        disabled={!counter.canUndo('nos')}
-      >
-        <UndoIcon />
-      </HoldButton>
-
-      <div className={styles.pill}>
-        <HoldButton
-          className={styles.pillButton}
-          onStart={() => counter.startIncrement('nos')}
-          onEnd={counter.finishIncrement}
-          disabled={counter.hasReached('nos') || locked}
-        >
-          N
-        </HoldButton>
-        <HoldButton
-          className={styles.pillButton}
-          onStart={() => counter.startIncrement('ellos')}
-          onEnd={counter.finishIncrement}
-          disabled={counter.hasReached('ellos') || locked}
-        >
-          E
-        </HoldButton>
-      </div>
-
-      <HoldButton
-        className={styles.undo}
-        ariaLabel={`Deshacer ${TEAM_LABELS.ellos}`}
-        onStart={() => counter.undoTeam('ellos')}
-        onEnd={() => undefined}
-        disabled={!counter.canUndo('ellos')}
-      >
-        <UndoIcon />
-      </HoldButton>
+      {(['nos', 'ellos'] as Team[]).map((team) => (
+        <div key={team} className={styles.side} data-team={team}>
+          <HoldButton
+            className={styles.undo}
+            ariaLabel={`Deshacer jugada de ${TEAM_LABELS[team]}`}
+            onStart={() => counter.undoTeam(team)}
+            onEnd={() => undefined}
+            disabled={!counter.canUndo(team)}
+          >
+            <UndoIcon size={22} />
+          </HoldButton>
+          <HoldButton
+            className={styles.add}
+            ariaLabel={`Sumar a ${TEAM_LABELS[team]}`}
+            onStart={() => counter.startIncrement(team)}
+            onEnd={counter.finishIncrement}
+            disabled={counter.hasReached(team) || locked}
+          >
+            <PlusIcon size={26} />
+          </HoldButton>
+        </div>
+      ))}
     </footer>
   )
 }
