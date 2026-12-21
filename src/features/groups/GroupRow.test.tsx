@@ -112,19 +112,20 @@ describe('GroupRow', () => {
     expect(screen.getByText('Última partida: hoy 14:05')).toBeInTheDocument()
   })
 
-  it('tiene una flecha que indica que es un botón, junto a la posición', () => {
+  it('tiene una flecha en la banda del nombre, que indica que es un botón', () => {
     const { container } = renderRow(overview())
 
     const head = container.querySelector('a > span:first-child')
-    expect(head?.querySelectorAll('svg').length).toBeGreaterThanOrEqual(2)
-    expect(head).toHaveTextContent('1º')
+    expect(head).toHaveTextContent('Los del Truco')
+    expect(head?.querySelector('svg')).not.toBeNull()
+    expect(screen.getByText('1º')).toBeInTheDocument()
   })
 
-  it('la nube de sin enviar va en la línea de las cantidades', () => {
-    renderRow(overview(), 2)
+  it('la nube de sin enviar va en la banda del nombre', () => {
+    const { container } = renderRow(overview(), 2)
 
-    const line = screen.getByText(/integrantes/).parentElement
-    expect(line).toContainElement(
+    const head = container.querySelector('a > span:first-child')
+    expect(head).toContainElement(
       screen.getByRole('status', { name: '2 partidas sin enviar' }),
     )
   })
@@ -143,7 +144,7 @@ describe('GroupRow', () => {
     const { container } = renderRow(overview({ position: 2 }))
 
     expect(screen.getByText('2º')).toBeInTheDocument()
-    expect(container.querySelector('svg path[style]')).not.toBeNull()
+    expect(container.querySelector('[data-trophy]')).not.toBeNull()
     expect(screen.getByText('105')).toBeInTheDocument()
     expect(screen.getByText(/Pts/)).toBeInTheDocument()
   })
@@ -152,7 +153,7 @@ describe('GroupRow', () => {
     const { container } = renderRow(overview({ position: 5 }))
 
     expect(screen.getByText('5º')).toBeInTheDocument()
-    expect(container.querySelector('svg path[style]')).toBeNull()
+    expect(container.querySelector('[data-trophy]')).toBeNull()
   })
 
   it('con partidas pero sin posición todavía muestra solo los puntos', () => {

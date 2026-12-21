@@ -30,7 +30,6 @@ import {
 import { computePoints } from '../matches/points'
 import { formatDuration } from '../matches/stats'
 import type { Match } from '../matches/types'
-import { winRateColor } from '../matches/winRateColor'
 import { avatarColors } from './avatar'
 import { HistoryRow } from './HistoryRow'
 import type { Group } from './types'
@@ -446,10 +445,7 @@ function IndividualStats({
                   className={styles.rankBarFill}
                   style={{
                     width: `${member.winRate ?? 0}%`,
-                    background:
-                      member.winRate === null
-                        ? 'var(--line-strong)'
-                        : winRateColor(member.winRate),
+                    background: 'var(--ink)',
                   }}
                 />
               </span>
@@ -569,7 +565,7 @@ function DuelStats({ group, matches }: { group: Group; matches: Match[] }) {
                     <td key={col.id} className={styles.gridCell}>
                       <WinRateRing
                         percent={rate}
-                        color={winRateColor(rate)}
+                        color="var(--ink)"
                         size={40}
                         label={`${result.wins}–${result.losses}`}
                       />
