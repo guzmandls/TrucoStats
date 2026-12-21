@@ -76,7 +76,7 @@ La app está pensada para grupos de amigos donde no todos usan el contador. Por 
 
 - Cada grupo tendrá una lista de integrantes.
 - Cada integrante tendrá un nombre y, opcionalmente, una cuenta de usuario vinculada.
-- Cada integrante podrá tener una foto de perfil. Si no la tiene, se mostrarán sus iniciales en crema sobre un círculo de un tono de tinta derivado del integrante, distinto dentro del grupo.
+- Cada integrante podrá tener una foto de perfil. Si no la tiene, se mostrará una foto por defecto (una silueta sobre un fondo de color derivado del integrante, distinto dentro del grupo).
 - La foto es de la cuenta: es la misma en todos los grupos de la persona, y cambiarla desde "Editar perfil" la cambia en todos. Al unirse a otro grupo, su integrante muestra esa foto; si la cuenta no tenía foto y el integrante elegido sí (se la puso un administrador), esa pasa a ser la de la cuenta. Al salir de un grupo o ser liberado, el integrante queda sin foto. Solo la persona cambia su foto; un administrador solo puede poner o cambiar la foto de un integrante que nadie eligió todavía, desde el menú "⋯" de ese integrante en Participantes ("Cambiar foto", que abre la ventana "Editar foto" con "Agregar foto" o "Cambiar foto" y, si ya hay una, "Eliminar foto").
 - Un integrante sin cuenta vinculada es igualmente válido: acumula partidas y estadísticas dentro de su grupo.
 - Un integrante sin cuenta no tiene estadísticas individuales globales, porque no tiene una identidad por fuera del grupo.
@@ -119,7 +119,7 @@ La app está pensada para grupos de amigos donde no todos usan el contador. Por 
 - La pantalla inicial permitirá iniciar una partida rápida, sin grupo ni integrantes.
 - La pantalla de un grupo ofrecerá la opción de salir del grupo.
 - Cada grupo se presenta como una tarjeta con borde redondeado y margen a los costados (no de borde a borde, para que se note que es un botón). Empieza con una banda negra con letra crema: el nombre del grupo (lo más grande), la nube de partidas sin enviar (si hay) y una flecha ">" que indica que se puede tocar. Debajo, sobre el papel, dos columnas: a la izquierda los avatares de los 8 primeros del ranking de puntos (en orden y sin contador de "+N"), "N integrantes · M partidas jugadas" y "Última partida: ayer 21:30" (día y hora, sin el resultado; "Sin partidas todavía" si no hay); a la derecha, separada por una línea fina, la posición de la persona en números grandes ("2º") y sus puntos debajo ("1739 Pts").
-- La posición lleva un trofeo de tinta si es 1º, 2º o 3º, y solo el número ("5º") del cuarto lugar en adelante. Sin partidas no hay posición ni puntos.
+- La posición lleva un trofeo dorado, plateado o de bronce si es 1º, 2º o 3º, y solo el número ("5º") del cuarto lugar en adelante. Sin partidas no hay posición ni puntos.
 - Si el grupo tiene partidas sin enviar, la nube tachada con la cantidad aparece junto al nombre.
 - Al seleccionar un grupo, se accederá a su historial de partidas. Las estadísticas y los participantes se consultan con botones de icono del sector superior, que llevan a sus propias pantallas.
 - La pantalla de estadísticas del grupo permitirá alternar entre estadísticas grupales, individuales y enfrentamientos. El sector superior se separa de las pestañas por una línea horizontal, y la pestaña activa se distingue solo por la inversión de colores.
@@ -389,7 +389,7 @@ Para cada integrante del grupo, sus números dentro de ese grupo.
 - Puntos (Pts) acumulados en el grupo.
 - Racha más larga de victorias y de derrotas.
 
-El porcentaje de victorias se representa con un anillo circular en tinta, lleno según el porcentaje, con el número visible en el centro (sin colores: la app es monocromática).
+El porcentaje de victorias se representa con un anillo circular lleno según el porcentaje, con un color interpolado de forma continua (rojo en los valores bajos, ámbar en los medios y verde en los altos) y el número visible en el centro. La barra de porcentaje del ranking usa el mismo color.
 
 En la pestaña individual se comparan los integrantes mediante un ranking ordenado por puntos (con los mismos desempates que el podio). Es una tabla con encabezado ("Jugador", "Puntos"); cada renglón lleva el puesto en números grandes (los tres primeros en tinta plena, del cuarto en adelante en gris), el avatar, el nombre con su récord ("10V · 2D") y su porcentaje de victorias, una barra fina en tinta con ese porcentaje y, a la derecha, los puntos en números grandes con "Pts" chico debajo; los integrantes que todavía no jugaron ninguna partida van al final, aunque tengan los 1500 de arranque. Al tocar el nombre de un integrante se abre su perfil.
 
@@ -636,17 +636,17 @@ Todo elemento que se toca mide al menos 44px de alto y de ancho (`--tap-min`).
 
 ### 12.9. Contraste y estados
 
-- La app es monocromática: papel (`--paper`, #F7F4EA) y tinta (`--ink`, #1C1C1C), con sus mezclas intermedias. No hay colores de acento (ni verdes, ni rojos, ni dorados): barras, anillos y trofeos van en tinta.
+- La base es papel (`--paper`, #F7F4EA) y tinta (`--ink`, #1C1C1C), con sus mezclas intermedias. El color queda para los datos: los avatares sin foto, los porcentajes (anillos y barras, de rojo a verde) y los trofeos (oro, plata y bronce). El papel no lleva tonos más oscuros de fondo.
 - El texto secundario usa `--ink-muted` (o `--paper-muted` sobre negro); no se logra con `opacity`.
 - Los elementos deshabilitados usan un único valor (`--disabled-opacity`).
-- Al tocar algo se nota: los botones se hunden apenas y las filas se oscurecen un poco (`--paper-shade`). El foco del teclado se ve con un contorno de tinta.
+- Al tocar algo se nota: los botones se hunden apenas y las filas se oscurecen un poco mientras se tocan. El foco del teclado se ve con un contorno de tinta.
 - Las animaciones son cortas (110–180 ms) y solo acompañan un cambio (abrir un menú o un diálogo, anotar un punto). Con "reducir movimiento" activado se desactivan.
 
 ### 12.10. Componentes compartidos de estado
 
 - Una lista sin datos usa `EmptyNote`; un aviso dentro de la pantalla usa `Notice` (una nota al margen, con una raya de tinta a la izquierda).
 - Varias fotos de integrantes juntas usan `AvatarStack`.
-- Sin foto, el avatar es un círculo en un tono de tinta (16 tonos entre el negro y el gris) con las iniciales del nombre en crema. Dentro de un grupo no se repite el tono.
+- Sin foto, el avatar es una silueta crema sobre un círculo de color (16 tonos repartidos por el círculo cromático). Dentro de un grupo no se repite el color.
 - Los iconos son de trazo (1,75 px sobre una grilla de 24, extremos redondeados) y salen todos de un mismo componente base, para que tengan el mismo grosor y proporción.
 
 ### 12.11. Bandas, bloques y tarjetas
