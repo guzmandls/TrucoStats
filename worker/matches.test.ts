@@ -280,6 +280,40 @@ describe('POST /api/grupos/:código/partidas', () => {
     expect(count?.n).toBe(0)
   })
 
+  it('guarda a cada integrante con su nombre actual aunque la partida traiga uno viejo', async () => {
+    // Una partida que estuvo pendiente en un celular trae el nombre que tenía
+    // Juan cuando se jugó, antes de que se lo cambiaran.
+    await env.DB.prepare(
+      "UPDATE members SET name = 'Juancito' WHERE id = 'm1'",
+    ).run()
+
+    const response = await post(`/api/grupos/${code}/partidas`, buildMatch())
+    const body = (await response.json()) as {
+      match: { teams: { nos: { name: string }[] } }
+    }
+
+    expect(response.status).toBe(201)
+    expect(body.match.teams.nos[0].name).toBe('Juancito')
+    const stored = await env.DB.prepare(
+      "SELECT name FROM match_players WHERE member_id = 'm1'",
+    ).first<{ name: string }>()
+    expect(stored?.name).toBe('Juancito')
+  })
+
+  it('un invitado queda con el nombre con que lo anotaron', async () => {
+    const tolo = { id: 'inv1', name: 'Tolo', guest: true }
+    const response = await post(
+      `/api/grupos/${code}/partidas`,
+      buildMatch({ teams: { nos: [juan, pedro], ellos: [luis, tolo] } }),
+    )
+
+    expect(response.status).toBe(201)
+    const stored = await env.DB.prepare(
+      "SELECT name FROM match_players WHERE member_id = 'inv1'",
+    ).first<{ name: string }>()
+    expect(stored?.name).toBe('Tolo')
+  })
+
   it('responde 405 con un método que no corresponde', async () => {
     const response = await call(`/api/grupos/${code}/partidas`, {
       method: 'DELETE',

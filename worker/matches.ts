@@ -398,10 +398,14 @@ export async function createMatch(
     .filter((participant) => participant.guest)
     .map((participant) => participant.id)
   const { results: members } = await env.DB.prepare(
-    `SELECT id FROM members WHERE group_id = ? AND id IN (${everyone.map(() => '?').join(', ')})`,
+    `SELECT id, name FROM members WHERE group_id = ? AND id IN (${everyone.map(() => '?').join(', ')})`,
   )
     .bind(groupId, ...everyone.map((participant) => participant.id))
-    .all<{ id: string }>()
+    .all<{ id: string; name: string }>()
+  // Cada integrante se guarda con su nombre actual, no con el que trae el
+  // celular: una partida que estuvo pendiente puede traer un nombre que ya se
+  // cambió (los invitados quedan con el nombre con que los anotaron).
+  const currentName = new Map(members.map((member) => [member.id, member.name]))
   if (members.length !== memberIds.length) {
     return errorResponse(
       'Los jugadores que no son invitados deben ser integrantes del grupo',
@@ -422,7 +426,9 @@ export async function createMatch(
       ).bind(
         match.id,
         participant.id,
-        participant.name,
+        participant.guest
+          ? participant.name
+          : (currentName.get(participant.id) ?? participant.name),
         team,
         participant.guest ? 1 : 0,
       ),
