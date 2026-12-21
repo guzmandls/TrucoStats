@@ -4,6 +4,7 @@ import { ForgotPasswordScreen } from './features/auth/ForgotPasswordScreen'
 import { ResetPasswordScreen } from './features/auth/ResetPasswordScreen'
 import { HomeScreen } from './features/groups/HomeScreen'
 import { CounterScreen } from './features/counter/CounterScreen'
+import { CanceledMatchesScreen } from './features/groups/CanceledMatchesScreen'
 import { CreateGroupScreen } from './features/groups/CreateGroupScreen'
 import { GroupScreen } from './features/groups/GroupScreen'
 import { JoinGroupScreen } from './features/groups/JoinGroupScreen'
@@ -44,6 +45,10 @@ function App() {
           element={<LiveMatchScreen />}
         />
         <Route path="/grupo/:id/estadisticas" element={<GroupStatsScreen />} />
+        <Route
+          path="/grupo/:id/canceladas"
+          element={<CanceledMatchesScreen />}
+        />
         <Route
           path="/grupo/:id/participantes"
           element={<ParticipantsScreen />}

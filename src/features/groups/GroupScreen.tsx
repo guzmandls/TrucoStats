@@ -10,9 +10,9 @@ import {
   ExitIcon,
   BackIcon,
   ChartIcon,
-  CloseIcon,
   ChevronRightIcon,
   CloudOffIcon,
+  HistoryIcon,
   PeopleIcon,
   SearchIcon,
   ShareIcon,
@@ -22,7 +22,6 @@ import {
   Button,
   ConfirmDialog,
   Dialog,
-  EmptyNote,
   HeaderIconButton,
   HeaderMenu,
   Notice,
@@ -30,7 +29,6 @@ import {
   Screen,
   ScreenContent,
   ScreenFooter,
-  TextInput,
 } from '../../components/ui'
 import {
   contextOf,
@@ -40,44 +38,26 @@ import {
   loadGame,
   type PersistedGame,
 } from '../counter/gameStorage'
-import { dayKey, dayLabel } from '../matches/dayLabel'
 import { participantNames } from '../matches/format'
-import { HistoryRow } from './HistoryRow'
-import type { MatchAction } from './matchActions'
-import { filterMatches } from '../matches/search'
 import { ApiError } from '../../lib/api'
 import { getToken, isRegistered, useSession } from '../../lib/session'
-import {
-  cancelRemoteMatch,
-  fetchGroupByCode,
-  leaveRemoteGroup,
-  registerGroup,
-  restoreRemoteMatch,
-} from './groupsApi'
-import { saveMatch } from '../matches/matchesStorage'
-import type { Match } from '../matches/types'
+import { fetchGroupByCode, leaveRemoteGroup, registerGroup } from './groupsApi'
 import { RenameGroupDialog } from './RenameGroupDialog'
 import { ClaimMemberDialog } from './ClaimMemberDialog'
 import { isGroupAdmin } from './groupAdmin'
 import { InviteDialog } from './InviteDialog'
-import { MatchHistoryDialog } from './MatchHistoryDialog'
+import { HistorySearchBar, MatchHistory } from './MatchHistory'
 import { pullGroup, syncGroup } from './groupsSync'
-import {
-  getSyncProblem,
-  isPending,
-  subscribeSyncProblem,
-  syncPendingMatches,
-} from './matchesSync'
+import { getSyncProblem, isPending, subscribeSyncProblem } from './matchesSync'
 import { leaveGroup, setGroupInviteCode } from './groupsStorage'
 import { computePoints, pointChanges } from '../matches/points'
 import { removeMembership } from './membership'
 import { useGroup } from './useGroup'
+import { useGroupSync } from './useGroupSync'
 import { useLiveMatch } from './useLiveMatch'
 import styles from './GroupScreen.module.css'
 
 const POINTS_DELTA_KEY = 'trucostats:pointsDelta'
-// Cada cuánto se sincroniza el grupo mientras está abierto.
-const SYNC_INTERVAL_MS = 5_000
 
 function readPointsDelta(): string | null {
   try {
@@ -86,9 +66,6 @@ function readPointsDelta(): string | null {
     return null
   }
 }
-
-// Cuántas partidas se muestran de una vez; al llegar al final se cargan más.
-const PAGE_SIZE = 20
 
 export function GroupScreen() {
   const { id } = useParams<{ id: string }>()
@@ -121,32 +98,19 @@ export function GroupScreen() {
     mode: 'claim' | 'join'
     taken: string[]
   } | null>(null)
-  const [historyOf, setHistoryOf] = useState<Match | null>(null)
   const [inviteError, setInviteError] = useState<string | null>(null)
   const [leaveError, setLeaveError] = useState<string | null>(null)
   // Aviso de puntos que deja la partida recién terminada: se lee al abrir la
   // pantalla y desaparece solo a los 4 segundos.
   const [pointsDelta, setPointsDelta] = useState<string | null>(readPointsDelta)
-  // Partida sobre la que se está cancelando o restaurando.
-  const [acting, setActing] = useState<{
-    match: Match
-    action: MatchAction
-  } | null>(null)
-  const [reason, setReason] = useState('')
-  const [actionError, setActionError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
   const [searching, setSearching] = useState(false)
   const [query, setQuery] = useState('')
-  const [visible, setVisible] = useState(PAGE_SIZE)
-  const sentinelRef = useRef<HTMLDivElement>(null)
-  const found = useMemo(
-    () => filterMatches(allMatches ?? [], query),
-    [allMatches, query],
+  // El historial muestra solo las partidas válidas; las canceladas tienen su
+  // propia pantalla ("Canceladas", en el menú).
+  const valid = useMemo(
+    () => (allMatches ?? []).filter((match) => !match.canceled),
+    [allMatches],
   )
-  // Sin IntersectionObserver (navegadores muy viejos) se muestran todas.
-  const paged = typeof IntersectionObserver !== 'undefined'
-  const shown = paged ? found.slice(0, visible) : found
-  const hasMore = shown.length < found.length
   // Qué integrante es la persona de este celular (null si no se sabe).
   const userId = group?.myMemberId ?? null
   // Cuántos puntos sumó o restó la persona en cada partida.
@@ -229,59 +193,8 @@ export function GroupScreen() {
     }
   }, [group])
 
-  // Al abrir el grupo y cuando vuelve la conexión: envía las partidas
-  // pendientes y trae lo que cambiaron los demás.
-  // Scroll infinito: cuando el final de la lista se acerca a la pantalla, se
-  // muestran 20 partidas más.
-  useEffect(() => {
-    const end = sentinelRef.current
-    if (!end || !hasMore) {
-      return
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible((count) => count + PAGE_SIZE)
-        }
-      },
-      { rootMargin: '200px' },
-    )
-    observer.observe(end)
-    return () => observer.disconnect()
-  }, [hasMore, visible, query])
-
-  useEffect(() => {
-    if (!id) {
-      return
-    }
-    const sync = () => {
-      void syncGroup(id).then((changed) => {
-        if (changed) {
-          reload()
-        }
-      })
-    }
-    sync()
-    // Mientras el grupo está abierto se vuelve a traer lo de los demás cada
-    // pocos segundos, y al volver a la app desde otra.
-    const interval = window.setInterval(() => {
-      if (document.visibilityState !== 'hidden') {
-        sync()
-      }
-    }, SYNC_INTERVAL_MS)
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') {
-        sync()
-      }
-    }
-    window.addEventListener('online', sync)
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      window.clearInterval(interval)
-      window.removeEventListener('online', sync)
-      document.removeEventListener('visibilitychange', onVisible)
-    }
-  }, [id, reload])
+  // Envía las partidas pendientes y trae lo que cambiaron los demás.
+  useGroupSync(id, reload)
 
   useEffect(() => {
     if (!pointsDelta) {
@@ -313,20 +226,6 @@ export function GroupScreen() {
   }
 
   const pendingCount = matches.filter(isPending).length
-  // El historial se muestra agrupado por día.
-  const days = shown.reduce<{ key: string; label: string; matches: Match[] }[]>(
-    (groups, match) => {
-      const key = dayKey(match.playedAt)
-      const last = groups[groups.length - 1]
-      if (last?.key === key) {
-        last.matches.push(match)
-      } else {
-        groups.push({ key, label: dayLabel(match.playedAt), matches: [match] })
-      }
-      return groups
-    },
-    [],
-  )
   const inProgress = game && hasMoves(game) ? game : null
   const score = inProgress ? gameScore(inProgress) : null
   const willDelete = group.members.length === 1
@@ -353,80 +252,9 @@ export function GroupScreen() {
     }
   }
 
-  const closeAction = () => {
-    setActing(null)
-    setReason('')
-    setActionError(null)
-  }
-
-  // Cancela o restaura en el servidor y deja la partida igual en este celular.
-  // Hace falta conexión: el servidor es quien valida los permisos.
-  const handleConfirmAction = async () => {
-    if (!acting) {
-      return
-    }
-    const { match, action } = acting
-    setBusy(true)
-    setActionError(null)
-    try {
-      // Una partida que todavía no se envió se cancela o se restaura aquí, sin
-      // conexión: se guarda así y sube al servidor junto con la partida.
-      if (isPending(match)) {
-        const { canceled, ...rest } = match
-        void canceled
-        await saveMatch(
-          action === 'cancel'
-            ? {
-                ...rest,
-                canceled: {
-                  at: new Date().toISOString(),
-                  by: group.myMemberId ?? null,
-                  reason: reason.trim() === '' ? null : reason.trim(),
-                },
-              }
-            : rest,
-        )
-        closeAction()
-        reload()
-        void syncPendingMatches().then((sent) =>
-          sent > 0 ? reload() : undefined,
-        )
-        return
-      }
-      if (!group.inviteCode) {
-        setActionError('El grupo todavía no está en el servidor.')
-        return
-      }
-      const remote =
-        action === 'cancel'
-          ? await cancelRemoteMatch(group.inviteCode, match.id, reason)
-          : await restoreRemoteMatch(group.inviteCode, match.id)
-      const { canceled, ...rest } = match
-      void canceled
-      await saveMatch({
-        ...rest,
-        syncedAt: match.syncedAt ?? new Date().toISOString(),
-        ...(remote.createdBy ? { createdBy: remote.createdBy } : {}),
-        ...(remote.registeredAt ? { registeredAt: remote.registeredAt } : {}),
-        ...(remote.canceled ? { canceled: remote.canceled } : {}),
-      })
-      closeAction()
-      reload()
-    } catch (error) {
-      setActionError(
-        error instanceof ApiError && error.status !== 404
-          ? error.message
-          : 'Necesitas conexión a Internet para hacerlo. Inténtalo de nuevo cuando la tengas.',
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
-
   const toggleSearch = () => {
     setSearching((open) => !open)
     setQuery('')
-    setVisible(PAGE_SIZE)
   }
 
   const handleLeave = async () => {
@@ -505,6 +333,11 @@ export function GroupScreen() {
                 icon: <ChartIcon />,
               },
               {
+                label: 'Canceladas',
+                to: `/grupo/${group.id}/canceladas`,
+                icon: <HistoryIcon />,
+              },
+              {
                 label: 'Participantes',
                 to: `/grupo/${group.id}/participantes`,
                 icon: <PeopleIcon />,
@@ -573,62 +406,20 @@ export function GroupScreen() {
           </Link>
         ))}
         {searching && (
-          <div className={styles.searchBar}>
-            <TextInput
-              className={styles.searchInput}
-              type="search"
-              aria-label="Buscar en el historial"
-              autoComplete="off"
-              placeholder="Jugador, fecha o resultado"
-              autoFocus
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value)
-                setVisible(PAGE_SIZE)
-              }}
-            />
-            <button
-              type="button"
-              className={styles.searchClose}
-              aria-label="Cerrar búsqueda"
-              onClick={toggleSearch}
-            >
-              <CloseIcon size={20} />
-            </button>
-          </div>
+          <HistorySearchBar
+            query={query}
+            onChange={setQuery}
+            onClose={toggleSearch}
+          />
         )}
-        {(allMatches ?? []).length === 0 ? (
-          <EmptyNote>Todavía no hay partidas</EmptyNote>
-        ) : found.length === 0 ? (
-          <EmptyNote>Ninguna partida coincide con la búsqueda</EmptyNote>
-        ) : (
-          <div data-testid="historial">
-            {days.map((day) => (
-              <section key={day.key}>
-                <h2 className={styles.day}>{day.label}</h2>
-                {day.matches.map((match) => (
-                  <HistoryRow
-                    key={match.id}
-                    match={match}
-                    group={group}
-                    pointChange={
-                      changes.get(match.id)?.get(userId ?? '') ?? null
-                    }
-                    onAction={(target, action) =>
-                      setActing({ match: target, action })
-                    }
-                    onShowHistory={
-                      group.inviteCode && group.myMemberId
-                        ? setHistoryOf
-                        : undefined
-                    }
-                  />
-                ))}
-              </section>
-            ))}
-            {hasMore && <div ref={sentinelRef} aria-hidden="true" />}
-          </div>
-        )}
+        <MatchHistory
+          group={group}
+          matches={valid}
+          changes={changes}
+          query={query}
+          emptyText="Todavía no hay partidas"
+          reload={reload}
+        />
       </ScreenContent>
       {pointsDelta && (
         <div className={styles.deltaOverlay}>
@@ -683,13 +474,6 @@ export function GroupScreen() {
           }}
         />
       )}
-      {historyOf && group.inviteCode && (
-        <MatchHistoryDialog
-          inviteCode={group.inviteCode}
-          matchId={historyOf.id}
-          onClose={() => setHistoryOf(null)}
-        />
-      )}
       {renaming && (
         <RenameGroupDialog
           group={group}
@@ -705,38 +489,6 @@ export function GroupScreen() {
           group={{ ...group, inviteCode: group.inviteCode }}
           onClose={() => setInviting(false)}
         />
-      )}
-      {acting?.action === 'cancel' && (
-        <Dialog
-          title="¿Cancelar esta partida?"
-          onClose={closeAction}
-          closeButton
-        >
-          <TextInput
-            aria-label="Motivo (opcional)"
-            autoComplete="off"
-            placeholder="Motivo (opcional)"
-            value={reason}
-            maxLength={200}
-            onChange={(event) => setReason(event.target.value)}
-          />
-          {actionError && <Notice>{actionError}</Notice>}
-          <Button disabled={busy} onClick={() => void handleConfirmAction()}>
-            Cancelar partida
-          </Button>
-        </Dialog>
-      )}
-      {acting?.action === 'restore' && (
-        <Dialog
-          title="¿Restaurar esta partida?"
-          onClose={closeAction}
-          closeButton
-        >
-          {actionError && <Notice>{actionError}</Notice>}
-          <Button disabled={busy} onClick={() => void handleConfirmAction()}>
-            Restaurar partida
-          </Button>
-        </Dialog>
       )}
       {inviteError && (
         <Dialog title={inviteError} onClose={() => setInviteError(null)}>

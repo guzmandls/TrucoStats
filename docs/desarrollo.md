@@ -69,6 +69,8 @@ docs/           requisitos, este diario y pendientes
   - **Hooks propios** (`useCounter`, `useGroup`, `useLiveMatch`) juntan estado y lógica para que las pantallas solo dibujen.
 - **Router (react-router-dom):** asocia direcciones con pantallas (`/grupo/:id`). En una **SPA** no se recarga la página: cambia solo lo que se ve. `:id` es un **parámetro de ruta**.
 - **Lógica separada de las pantallas:** cálculos y almacenamiento viven en archivos aparte, como **funciones puras** (reciben datos y devuelven resultados), así se prueban sin dibujar nada. Las estadísticas y los puntos se **calculan** desde las partidas en vez de guardarse, así siempre coinciden con el historial.
+- **Componente reutilizable en vez de copiar:** el historial (búsqueda, días, scroll infinito, cancelar y restaurar) se separó en `MatchHistory`, y lo usan el historial del grupo (solo válidas) y "Partidas canceladas" pasándole otras partidas. La sincronización del grupo pasó al hook propio `useGroupSync`, que usan las dos pantallas.
+- **`key` para empezar de cero:** cambiar la `key` de un componente hace que React lo cree de nuevo, con su estado inicial. Al cambiar la búsqueda, la lista vuelve a mostrar desde las primeras 20 sin un efecto que lo reinicie.
 - **Ajustar el estado durante el render:** comparar el valor nuevo con el anterior y actualizar en el mismo dibujado, en vez de un efecto. Se usó para animar solo el trazo recién sumado del contador.
 
 ## Diseño e interfaz
