@@ -1,0 +1,51 @@
+.day {
+  font-family: var(--font-display);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: var(--rule-width) solid var(--paper);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+}
+
+.searchBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--hairline-width) solid var(--line-thin);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Sin la X que agrega el navegador a los campos de búsqueda: ya está la
+   nuestra, que cierra la búsqueda. */
+.searchInput::-webkit-search-cancel-button {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.searchClose {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.searchClose:focus-visible {
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: -2px;
+}

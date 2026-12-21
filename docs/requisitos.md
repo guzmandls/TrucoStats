@@ -309,7 +309,7 @@ Cada partida de grupo se identifica por los integrantes de cada equipo (por ejem
 
 El historial y las estadísticas de grupo dependen de que existan grupos e integrantes: sin ellos no hay a quién atribuir cada partida de grupo. Por eso los grupos y los integrantes deben implementarse antes que el historial y las estadísticas de grupo.
 
-Las partidas anuladas aparecerán en el historial marcadas como "Cancelada" y estarán excluidas de las estadísticas (ver 4.6).
+El historial muestra solo las partidas válidas. Las canceladas salen del historial y de las estadísticas (ver 4.6), pero siguen a la vista de todos para que nadie pueda ocultar un resultado: el menú del grupo (las tres rayas) tiene la opción "Canceladas" (después de "Estadísticas"), que abre la pantalla "Partidas canceladas". Ahí se ven con el mismo formato que el historial (agrupadas por día, marcadas "Cancelada", con su motivo), con una lupa en la barra de arriba para buscar igual que en el historial, y desde el menú "⋯" de cada una se puede restaurar (con los mismos permisos) o ver su historial de cambios. Al cancelar una partida pasa a esa pantalla; al restaurarla vuelve al historial. Sin ninguna, dice "No hay partidas canceladas".
 
 ## 6. Estadísticas
 
