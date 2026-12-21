@@ -8,42 +8,43 @@
   background: var(--paper);
   color: var(--ink);
   text-decoration: none;
-  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .row:active {
-  transform: scale(0.99);
-}
-
-.row:active .body {
-  background: var(--line);
+  background: var(--line-thin);
 }
 
 .row:focus-visible {
   outline: var(--border-width) solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: calc(var(--border-width) * -1);
 }
 
-/* Banda negra con el nombre del grupo. */
+/* Banda negra con el nombre del grupo y tu posición. */
 .head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
-  min-height: var(--tap-height);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
   background: var(--ink);
   color: var(--paper);
 }
 
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .name {
-  flex: 1;
+  font-family: var(--font-display);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: var(--tracking-tight);
   line-height: 1.1;
 }
@@ -53,92 +54,67 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--paper-muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
   font-family: var(--font-display);
-  font-size: var(--text-md);
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.body {
+.headEnd {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.countsLine {
   display: flex;
-  align-items: stretch;
-  transition: background-color var(--duration-fast) ease;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.position {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 
 .info {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-4) var(--space-4);
 }
 
-.avatars {
-  display: flex;
-  margin-bottom: var(--space-1);
-  min-width: 0;
-}
-
-.counts {
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
+.counts,
 .last {
   font-size: var(--text-sm);
   color: var(--ink-muted);
 }
 
-/* Tu puesto y tus puntos: la cifra que se busca al abrir la app. Separada del
-   resto por una línea fina, como una columna de planilla. */
-.standing {
-  flex: 0 0 auto;
+.middle {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 2px;
-  min-width: 96px;
-  padding: var(--space-3) var(--space-4);
-  border-left: var(--hairline-width) solid var(--line-thin);
-  text-align: right;
-}
-
-.position {
-  display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
-.trophy {
-  display: inline-flex;
-  color: var(--ink);
-}
-
-.positionValue {
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+.avatars {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+  min-width: 0;
 }
 
 .points {
+  flex: 0 0 auto;
+  font-size: var(--text-md);
   font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.points b {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--ink);
 }

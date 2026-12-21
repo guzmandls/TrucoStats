@@ -1,27 +1,20 @@
-/* La lista llega a los bordes de la pantalla: un renglón por integrante,
-   separados por líneas finas. */
 .list {
   display: flex;
   flex-direction: column;
-  margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0;
+  gap: var(--space-3);
 }
 
-/* Cada participante es un renglón: avatar, nombre (y escudo si es
-   administrador), el menú de opciones (solo para administradores) y una flecha
-   que indica que se abre su perfil. No lleva overflow oculto porque el menú se
-   despliega fuera del renglón. */
+/* Cada participante es una tarjeta: avatar, nombre (y escudo si es
+   administrador) sobre crema, el menú de opciones (solo para administradores) y,
+   a la derecha, un bloque negro con la flecha. No lleva overflow oculto porque
+   el menú se despliega fuera de la tarjeta. */
 .member {
   display: flex;
   align-items: stretch;
-  min-height: 72px;
-  border-bottom: var(--hairline-width) solid var(--line-thin);
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
-  transition: background-color var(--duration-fast) ease;
-}
-
-.member:has(.main:active, .go:active) {
-  background: var(--line);
 }
 
 .main {
@@ -34,10 +27,15 @@
   text-decoration: none;
 }
 
+.main:active,
+.go:active {
+  opacity: 0.75;
+}
+
 .main:focus-visible,
 .go:focus-visible {
   outline: var(--border-width) solid var(--ink);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 .memberText {
@@ -45,15 +43,17 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--space-2) 0 var(--space-3);
+  padding: 0 var(--space-3) 0 var(--space-4);
 }
 
 .memberName {
+  font-family: var(--font-display);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
 }
 
 /* Los apodos del integrante, debajo de su nombre. */
@@ -69,21 +69,24 @@
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  color: var(--ink-muted);
 }
 
 .menu {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
+  padding: 0 var(--space-3) 0 var(--space-2);
 }
 
 .go {
-  flex: 0 0 44px;
+  flex: 0 0 56px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  color: var(--ink-muted);
+  justify-content: center;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 0 calc(var(--radius) - var(--border-width))
+    calc(var(--radius) - var(--border-width)) 0;
 }
 
 /* El botón de opciones va centrado en la tarjeta y su menú es más ancho para

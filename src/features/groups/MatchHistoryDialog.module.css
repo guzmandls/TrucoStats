@@ -20,7 +20,7 @@
 
 .action {
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }

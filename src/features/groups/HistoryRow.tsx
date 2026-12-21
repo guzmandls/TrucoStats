@@ -70,12 +70,12 @@ function TeamLine({
   )
 }
 
-// Una partida, como un renglón de planilla: los dos equipos a la izquierda y
-// sus puntajes a la derecha, cada uno a la altura de su equipo (el del ganador
-// en tinta maciza). Debajo, una línea con la hora, la duración y si se envió o
-// se canceló; a la derecha de esa línea van los puntos que sumaste o restaste y
-// el menú de opciones. En las estadísticas (`compact`) la línea de abajo
-// muestra solo la fecha.
+// Una partida: la tarjeta con los equipos y sus puntajes (un recuadro con
+// contorno; el bloque negro de la derecha lleva los dos puntajes, cada uno a la
+// altura de su equipo) y, debajo, una línea con la hora, la duración y si se
+// envió o se canceló. A la derecha de esa línea van los puntos que sumaste o
+// restaste y el menú de opciones. En las estadísticas (`compact`) la línea de
+// abajo muestra solo la fecha.
 export function HistoryRow({
   match,
   group,
@@ -111,6 +111,7 @@ export function HistoryRow({
       data-testid="partida"
       className={`${styles.row} ${compact ? styles.compact : ''} ${match.canceled ? styles.canceled : ''}`}
     >
+      <span className={styles.flag} aria-hidden="true" />
       <div className={styles.content}>
         <div className={styles.main}>
           <div className={styles.body}>

@@ -4,7 +4,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border: var(--hairline-width) solid var(--ink);
+  border: var(--border-width) solid var(--ink);
   border-radius: var(--radius);
 }
 
@@ -13,7 +13,7 @@
   min-width: 0;
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: var(--tracking-tight);
 }
 
@@ -25,7 +25,7 @@
   min-height: var(--tap-min);
   padding: 0;
   border: var(--border-width) solid var(--ink);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   background: var(--ink);
   color: var(--paper);
   font: inherit;
@@ -45,7 +45,7 @@
   min-height: var(--tap-min);
   padding: 0;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--ink);
   cursor: pointer;

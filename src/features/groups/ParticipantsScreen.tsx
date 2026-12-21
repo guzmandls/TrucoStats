@@ -263,7 +263,7 @@ export function ParticipantsScreen() {
                       role="img"
                       aria-label="Administrador"
                     >
-                      <ShieldIcon size={20} />
+                      <ShieldIcon size={26} />
                     </span>
                   )}
                 </Link>
@@ -281,7 +281,7 @@ export function ParticipantsScreen() {
                   aria-hidden="true"
                   tabIndex={-1}
                 >
-                  <ChevronRightIcon size={22} />
+                  <ChevronRightIcon size={24} />
                 </Link>
               </div>
             )

@@ -28,21 +28,17 @@ function countsLabel(overview: GroupOverview): string {
 function PositionBadge({ position }: { position: number }) {
   return (
     <span className={styles.position}>
-      {position <= 3 && (
-        <span className={styles.trophy} data-trophy>
-          <TrophyIcon place={position as 1 | 2 | 3} size={20} />
-        </span>
-      )}
-      <span className={styles.positionValue}>{position}º</span>
+      {position <= 3 && <TrophyIcon place={position as 1 | 2 | 3} />}
+      {position}º
     </span>
   )
 }
 
-// Un grupo en la pantalla principal: una banda negra con el nombre y una flecha
-// ">" que indica que es un botón. Debajo, en papel: a la izquierda los
-// avatares de los 8 primeros del ranking, las cantidades y la última partida;
-// a la derecha, como cifra principal, tu puesto (con trofeo en el podio) y tus
-// puntos.
+// Un grupo en la pantalla principal: una banda negra con el nombre y, a la
+// derecha, tu posición (con trofeo en el podio) y una flecha ">" que indica que
+// es un botón. Debajo, en crema: las cantidades (con la nube de partidas sin
+// enviar a la derecha), los avatares de los 8 primeros del ranking con tus
+// puntos, y cuándo fue la última partida.
 export function GroupRow({ group, overview, pending }: GroupRowProps) {
   const colors = avatarColors(group.members.map((member) => member.id))
   const visible = overview.ranking.slice(0, MAX_AVATARS)
@@ -50,24 +46,34 @@ export function GroupRow({ group, overview, pending }: GroupRowProps) {
   return (
     <Link className={styles.row} to={`/grupo/${group.id}`}>
       <span className={styles.head}>
-        <span className={styles.name}>{group.name}</span>
-        {pending > 0 && (
-          <span
-            className={styles.pending}
-            role="status"
-            aria-label={`${pending} ${pending === 1 ? 'partida sin enviar' : 'partidas sin enviar'}`}
-          >
-            <CloudOffIcon size={18} />
-            {pending}
-          </span>
-        )}
-        <ChevronRightIcon size={22} />
+        <span className={styles.nameLine}>
+          <span className={styles.name}>{group.name}</span>
+        </span>
+        <span className={styles.headEnd}>
+          {overview.position !== null && (
+            <PositionBadge position={overview.position} />
+          )}
+          <ChevronRightIcon size={24} />
+        </span>
       </span>
-      <span className={styles.body}>
-        <span className={styles.info}>
+      <span className={styles.info}>
+        <span className={styles.countsLine}>
+          <span className={styles.counts}>{countsLabel(overview)}</span>
+          {pending > 0 && (
+            <span
+              className={styles.pending}
+              role="status"
+              aria-label={`${pending} ${pending === 1 ? 'partida sin enviar' : 'partidas sin enviar'}`}
+            >
+              <CloudOffIcon size={18} />
+              {pending}
+            </span>
+          )}
+        </span>
+        <span className={styles.middle}>
           <span className={styles.avatars}>
             <AvatarStack
-              size={28}
+              size={30}
               members={visible.map((member) => ({
                 id: member.id,
                 name: member.name,
@@ -76,25 +82,17 @@ export function GroupRow({ group, overview, pending }: GroupRowProps) {
               }))}
             />
           </span>
-          <span className={styles.counts}>{countsLabel(overview)}</span>
-          <span className={styles.last}>
-            {overview.last
-              ? `Última partida: ${matchWhen(overview.last)}`
-              : 'Sin partidas todavía'}
-          </span>
+          {showPoints && (
+            <span className={styles.points}>
+              <b>{overview.points}</b> Pts
+            </span>
+          )}
         </span>
-        {(overview.position !== null || showPoints) && (
-          <span className={styles.standing}>
-            {overview.position !== null && (
-              <PositionBadge position={overview.position} />
-            )}
-            {showPoints && (
-              <span className={styles.points}>
-                <b>{overview.points}</b> Pts
-              </span>
-            )}
-          </span>
-        )}
+        <span className={styles.last}>
+          {overview.last
+            ? `Última partida: ${matchWhen(overview.last)}`
+            : 'Sin partidas todavía'}
+        </span>
       </span>
     </Link>
   )
