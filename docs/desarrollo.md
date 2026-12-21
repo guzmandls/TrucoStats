@@ -243,10 +243,11 @@ docs/           requisitos, este diario y pendientes
 
 ## Sistema de puntos
 
-- Todos empiezan en 0. Cada integrante suma o resta según **sus propios puntos**: con pocos, ganar suma mucho y perder casi nada; en 1500 ganar y perder valen lo mismo; arriba de 2250 perder pesa hasta el doble que ganar.
-- Así cada jugador se acomoda en una **meseta** que depende de cuánto gana (un jugador parejo, cerca de 1500). Los puntos no tienen que sumar cero entre los dos equipos.
-- Ajustes por el objetivo de la partida (a 30 es la referencia), por la diferencia del resultado y por los puntos del rival. Los invitados no suman ni restan.
-- Cada regla se definió por separado y se simularon miles de partidas con el código real antes de fijar los números. Detalle y ejemplos en `requisitos.md` §6.4.
+- **Elo:** el sistema del ajedrez. Todos empiezan en 1500; antes de cada partida se calcula la probabilidad de ganar de cada equipo según sus puntos, y lo que suma el ganador lo resta el perdedor. Ganar contra alguien con más puntos suma más; perder contra alguien con menos resta más.
+- **Por qué reemplazó al sistema anterior:** antes todos empezaban en 0, ganar sumaba mucho y perder casi nada. La tabla premiaba jugar seguido más que ganar (alguien 1-2 quedaba arriba de alguien 1-0). Con Elo, perder resta desde la primera partida.
+- **Escala:** multiplicar el divisor (400) y el tamaño de los movimientos por el mismo número separa más los puntos sin cambiar el orden de la tabla. Se usó 1,5: una partida pareja a 30 mueve unos 45. Mover más en cada partida sin cambiar el divisor, en cambio, hace que pesen demasiado las últimas partidas.
+- Se mantienen los ajustes por el objetivo de la partida (a 30 es la referencia) y por la diferencia del resultado. Los invitados no suman ni restan.
+- **Simular antes de decidir:** se simularon temporadas con jugadores de nivel conocido y se midió qué tan parecido era el orden de la tabla al nivel real. Elo ordenó mejor desde las primeras noches. Detalle y ejemplos en `requisitos.md` §6.4.
 
 ## Pruebas
 

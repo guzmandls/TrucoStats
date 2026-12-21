@@ -471,10 +471,13 @@ export interface PodiumEntry {
   place: number
 }
 
-// Orden del ranking (podio y estadísticas individuales): primero los puntos; si
-// empatan, el porcentaje de victorias, las victorias y las partidas jugadas.
+// Orden del ranking (podio y estadísticas individuales): quienes todavía no
+// jugaron van al final (tienen los 1500 de arranque, pero no ganaron nada);
+// después, los puntos; si empatan, el porcentaje de victorias, las victorias y
+// las partidas jugadas.
 export function byRanking(a: MemberStats, b: MemberStats): number {
   return (
+    Number(a.played === 0) - Number(b.played === 0) ||
     b.points - a.points ||
     (b.winRate ?? -1) - (a.winRate ?? -1) ||
     b.wins - a.wins ||

@@ -1,37 +1,27 @@
 import type { Team } from '../counter/counterLogic'
 import type { Match } from './types'
 
-// Sistema de puntos (Pts) de un grupo. Todos empiezan en 0. Cada integrante suma
-// al ganar y resta al perder según SUS PROPIOS puntos: con pocos puntos las
-// victorias valen mucho y las derrotas casi nada (así se sube rápido al
-// principio); a medida que se acerca a su nivel, suma y resta se parejan; y con
-// muchos puntos las derrotas pesan más que las victorias (pero nunca más del doble).
-// Por eso cada jugador se acomoda en una meseta que depende de cuánto gana: un
-// jugador parejo termina cerca de MESA. Está explicado paso a paso, con ejemplos,
-// en docs/requisitos.md (§6.4).
+// Sistema de puntos (Pts) de un grupo: un Elo, como el del ajedrez. Todos
+// empiezan en 1500. Antes de cada partida se calcula qué tan probable era que
+// ganara cada equipo según sus puntos; después, lo que suma el ganador lo resta
+// el perdedor, y es más cuanto más sorprendente fue el resultado: ganarle a
+// alguien con más puntos suma mucho, y ganarle a alguien con menos, poco. Las
+// partidas a más puntos y las goleadas mueven más. Está explicado paso a paso,
+// con ejemplos, en docs/requisitos.md (§6.4).
 
-export const START_POINTS = 0
-// Puntos en los que se acomoda un jugador parejo (gana la mitad de sus partidas).
-export const MESA = 1500
-// Lo que suma una victoria a 30 puntos, con diferencia media, contra un rival
-// parejo, cuando el jugador está en la meseta. Todos los demás valores se calculan
-// a partir de este.
+export const START_POINTS = 1500
+// Lo que se mueve en una partida a 30 con diferencia media, entre rivales
+// parejos y con escala 1, es la mitad de 2 × BASE (es decir, BASE).
 export const BASE = 30
-// Cuántas veces vale una victoria en 0 puntos respecto de la de la meseta, y cuánto
-// vale una derrota en 0 puntos (casi nada).
-export const WIN_FACTOR_AT_ZERO = 4.5
-export const LOSS_FACTOR_AT_ZERO = 0.25
-// A partir de esta fracción de la meseta (1,5 = 2250 puntos) los factores dejan de
-// cambiar: ganar vale WIN_FACTOR_AT_TOP y perder LOSS_FACTOR_AT_TOP. Con 0,7 y 1,4,
-// ganar suma la mitad de lo que resta perder: bastan dos victorias para compensar
-// una derrota.
-export const TOP = 1.5
-export const WIN_FACTOR_AT_TOP = 0.7
-export const LOSS_FACTOR_AT_TOP = 1.4
-// Ajuste por la diferencia de puntos con el rival: cada 4000 puntos de diferencia
-// mueven el resultado 100%, con un tope de 25% (de 0,75 a 1,25 de lo normal).
-export const RIVAL_SCALE = 4000
-export const RIVAL_MAX = 0.25
+// Agranda los números para que los puntos se separen más, sin cambiar el orden
+// de la tabla: con 1,5 una partida pareja a 30 mueve unos 45 puntos.
+export const SCALE = 1.5
+// Cuántos puntos de diferencia hacen que un equipo sea 10 veces más probable
+// ganador que el otro (400 en el Elo clásico, multiplicado por la escala).
+export const RATING_DIVISOR = 400 * SCALE
+// Lo que se mueve en una partida es K_PER_SIZE × tamaño × (resultado −
+// probabilidad de ganar).
+export const K_PER_SIZE = 2 * SCALE
 
 const TARGET_BASE = 30
 const TARGET_FACTOR_MIN = 0.5
@@ -41,39 +31,6 @@ const MARGIN_FACTOR_RANGE = 0.5
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
-}
-
-// Cuánto vale una victoria según los puntos de quien gana: x4,5 en 0, x1 en la meseta
-// (1500) y x0,7 desde los 2250. Baja de forma pareja entre un punto y otro.
-export function winFactor(points: number): number {
-  const level = points / MESA
-  if (level <= 1) {
-    return WIN_FACTOR_AT_ZERO - (WIN_FACTOR_AT_ZERO - 1) * level
-  }
-  if (level <= TOP) {
-    return 1 - ((1 - WIN_FACTOR_AT_TOP) * (level - 1)) / (TOP - 1)
-  }
-  return WIN_FACTOR_AT_TOP
-}
-
-// Cuánto resta una derrota según los puntos de quien pierde: x0,25 en 0, x1 en la meseta y
-// x1,4 desde los 2250. Sube de forma pareja entre un punto y otro.
-export function lossFactor(points: number): number {
-  const level = points / MESA
-  if (level <= 1) {
-    return LOSS_FACTOR_AT_ZERO + (1 - LOSS_FACTOR_AT_ZERO) * level
-  }
-  if (level <= TOP) {
-    return 1 + ((LOSS_FACTOR_AT_TOP - 1) * (level - 1)) / (TOP - 1)
-  }
-  return LOSS_FACTOR_AT_TOP
-}
-
-// Ajuste por el rival: es positivo si el rival tiene más puntos que el propio
-// equipo (ganarle vale más y perder contra él resta menos) y negativo si tiene
-// menos (ganarle vale menos y perderle resta más). Va de -0,25 a +0,25.
-export function rivalAdjustment(own: number, rival: number): number {
-  return clamp((rival - own) / RIVAL_SCALE, -RIVAL_MAX, RIVAL_MAX)
 }
 
 // Las partidas a más puntos mueven más y las más cortas, menos (de la mitad a una
@@ -89,6 +46,12 @@ export function marginFactor(match: Match): number {
   const target = match.target > 0 ? match.target : 1
   const diff = Math.abs(match.scores.nos - match.scores.ellos)
   return MARGIN_FACTOR_MIN + MARGIN_FACTOR_RANGE * Math.min(1, diff / target)
+}
+
+// Probabilidad de que gane un equipo con `own` puntos (promedio) contra uno con
+// `rival`: 0,5 si son parejos, más si tiene más puntos.
+export function expectedScore(own: number, rival: number): number {
+  return 1 / (1 + 10 ** ((rival - own) / RATING_DIVISOR))
 }
 
 function average(points: Map<string, number>, ids: string[]): number {
@@ -128,19 +91,21 @@ function applyMatch(
   if (nos.length === 0 || ellos.length === 0) {
     return changes
   }
-  const average_ = { nos: average(points, nos), ellos: average(points, ellos) }
+  const expectedNos = expectedScore(
+    average(points, nos),
+    average(points, ellos),
+  )
   const size = BASE * targetFactor(match) * marginFactor(match)
+  const resultNos = match.winner === 'nos' ? 1 : 0
+  // Lo que suma cada integrante de "nos" (negativo si perdió). Cada integrante
+  // de "ellos" mueve lo mismo, al revés.
+  const delta = K_PER_SIZE * size * (resultNos - expectedNos)
 
   for (const side of ['nos', 'ellos'] as Team[]) {
-    const rival = side === 'nos' ? 'ellos' : 'nos'
-    const adjustment = rivalAdjustment(average_[side], average_[rival])
-    const won = match.winner === side
+    const change = side === 'nos' ? delta : -delta
     for (const id of teamIds(side)) {
-      const current = points.get(id) ?? 0
-      const change = won
-        ? size * winFactor(current) * (1 + adjustment)
-        : -size * lossFactor(current) * (1 - adjustment)
-      // Nadie baja de 0 puntos.
+      const current = points.get(id) ?? START_POINTS
+      // Nadie baja de 0 puntos (en la práctica no se llega).
       const next = Math.max(0, Math.round(current + change))
       points.set(id, next)
       changes.set(id, next - current)
@@ -183,8 +148,8 @@ export function computePointsDelta(
   const after = computePoints(memberIds, [...matches, newMatch])
   const delta = new Map<string, number>()
   for (const id of memberIds) {
-    const b = before.get(id) ?? 0
-    const a = after.get(id) ?? 0
+    const b = before.get(id) ?? START_POINTS
+    const a = after.get(id) ?? START_POINTS
     delta.set(id, a - b)
   }
   return delta

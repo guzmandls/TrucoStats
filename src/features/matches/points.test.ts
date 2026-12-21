@@ -2,22 +2,14 @@ import { describe, expect, it } from 'vitest'
 import type { Match, Participant } from './types'
 import {
   BASE,
-  LOSS_FACTOR_AT_TOP,
-  LOSS_FACTOR_AT_ZERO,
-  MESA,
   START_POINTS,
-  WIN_FACTOR_AT_TOP,
-  WIN_FACTOR_AT_ZERO,
   computePoints,
   computePointsDelta,
-  lossFactor,
+  expectedScore,
   marginFactor,
   pointChanges,
-  rivalAdjustment,
   targetFactor,
-  winFactor,
 } from './points'
-
 let sequence = 0
 
 const juan: Participant = { id: 'm1', name: 'Juan' }
@@ -56,59 +48,43 @@ function duel(a: Participant, b: Participant, winner: 'nos' | 'ellos' = 'nos') {
 }
 
 describe('arranque', () => {
-  it('todos empiezan en 0 puntos', () => {
-    expect([...computePoints(ALL, []).values()]).toEqual([0, 0, 0, 0])
+  it('todos empiezan en 1500 puntos', () => {
+    const points = computePoints(ALL, [])
+    for (const id of ALL) {
+      expect(points.get(id)).toBe(START_POINTS)
+    }
+    expect(START_POINTS).toBe(1500)
   })
 
-  it('con un integrante en 0, la primera victoria suma mucho y la primera derrota no resta', () => {
+  it('entre parejos, una partida a 30 con diferencia media mueve 45 puntos', () => {
+    const match = duel(juan, luis)
+    const changes = pointChanges(ALL, [match]).get(match.id)
+    expect(changes?.get('m1')).toBe(45)
+    expect(changes?.get('m3')).toBe(-45)
+  })
+
+  it('perder resta desde la primera partida', () => {
     const points = computePoints(ALL, [duel(juan, luis)])
-    expect(points.get('m1')).toBeGreaterThan(100)
-    expect(points.get('m3')).toBe(0)
+    expect(points.get('m3')).toBeLessThan(START_POINTS)
+  })
+
+  it('lo que suma un equipo lo resta el otro', () => {
+    const match = buildMatch({ scores: { nos: 40, ellos: 25 } })
+    const changes = pointChanges(ALL, [match]).get(match.id)
+    const total = ALL.reduce((sum, id) => sum + (changes?.get(id) ?? 0), 0)
+    expect(total).toBe(0)
+    expect(changes?.get('m1')).toBe(changes?.get('m2'))
+    expect(changes?.get('m3')).toBe(-(changes?.get('m1') ?? 0))
   })
 })
 
 describe('factores', () => {
-  it('la victoria vale x4,5 en 0, x1 en la meseta y x0,7 desde los 2250', () => {
-    expect(winFactor(0)).toBe(WIN_FACTOR_AT_ZERO)
-    expect(winFactor(MESA)).toBe(1)
-    expect(winFactor(MESA * 1.5)).toBeCloseTo(WIN_FACTOR_AT_TOP)
-    expect(winFactor(5000)).toBeCloseTo(WIN_FACTOR_AT_TOP)
-    expect(winFactor(750)).toBeCloseTo(2.75)
-  })
-
-  it('la derrota resta x0,25 en 0, x1 en la meseta y x1,4 desde los 2250', () => {
-    expect(lossFactor(0)).toBe(LOSS_FACTOR_AT_ZERO)
-    expect(lossFactor(MESA)).toBe(1)
-    expect(lossFactor(MESA * 1.5)).toBeCloseTo(LOSS_FACTOR_AT_TOP)
-    expect(lossFactor(5000)).toBeCloseTo(LOSS_FACTOR_AT_TOP)
-    expect(lossFactor(750)).toBeCloseTo(0.625)
-  })
-
-  it('la victoria vale cada vez menos y la derrota cada vez más a medida que se suben puntos', () => {
-    const levels = [0, 300, 700, 1100, 1500, 1900, 2250, 3000]
-    for (let i = 1; i < levels.length; i += 1) {
-      expect(winFactor(levels[i])).toBeLessThanOrEqual(winFactor(levels[i - 1]))
-      expect(lossFactor(levels[i])).toBeGreaterThanOrEqual(
-        lossFactor(levels[i - 1]),
-      )
-    }
-  })
-
-  it('arriba de todo bastan dos victorias para compensar una derrota', () => {
-    expect(lossFactor(3000) / winFactor(3000)).toBeCloseTo(2)
-  })
-
-  it('en la meseta una victoria y una derrota se compensan', () => {
-    expect(winFactor(MESA)).toBe(lossFactor(MESA))
-  })
-
-  it('el ajuste por el rival va de -0,25 a +0,25 y es positivo si el rival tiene más puntos', () => {
-    expect(rivalAdjustment(1500, 1500)).toBe(0)
-    expect(rivalAdjustment(0, 1000)).toBeCloseTo(0.25)
-    expect(rivalAdjustment(0, 400)).toBeCloseTo(0.1)
-    expect(rivalAdjustment(1000, 0)).toBeCloseTo(-0.25)
-    expect(rivalAdjustment(0, 100000)).toBe(0.25)
-    expect(rivalAdjustment(100000, 0)).toBe(-0.25)
+  it('la probabilidad de ganar es 0,5 entre parejos y crece con la diferencia de puntos', () => {
+    expect(expectedScore(1500, 1500)).toBe(0.5)
+    expect(expectedScore(1800, 1500)).toBeGreaterThan(0.5)
+    expect(expectedScore(1500, 1800)).toBeLessThan(0.5)
+    // 600 puntos de diferencia (400 × escala 1,5): 10 a 1.
+    expect(expectedScore(2100, 1500)).toBeCloseTo(10 / 11, 4)
   })
 
   it('las partidas a más puntos mueven más (de 0,5 a 1,5 de lo normal)', () => {
@@ -131,11 +107,9 @@ describe('factores', () => {
     ).toBeCloseTo(0.7625, 4)
   })
 
-  it('el tamaño base de una partida a 30 con diferencia media es de unos 30 puntos', () => {
+  it('el tamaño base de una partida a 30 con diferencia media es de 30 puntos', () => {
     const match = duel(juan, luis)
-    const size = BASE * targetFactor(match) * marginFactor(match)
-    expect(size).toBeGreaterThan(26)
-    expect(size).toBeLessThan(34)
+    expect(BASE * targetFactor(match) * marginFactor(match)).toBe(30)
   })
 })
 
@@ -166,10 +140,11 @@ describe('computePoints', () => {
   })
 
   it('ganarle a un rival con más puntos suma más que ganarle a uno con menos', () => {
-    // m1 sube ganando; m3 queda en 0. Después m4 (en 0) le gana a cada uno.
+    // m1 sube y m3 baja. Después m4 (en 1500) le gana a cada uno.
     const warmup = Array.from({ length: 8 }, () => duel(juan, luis))
     const base = computePoints(ALL, warmup)
-    expect(base.get('m1') ?? 0).toBeGreaterThan(base.get('m3') ?? 0)
+    expect(base.get('m1') ?? 0).toBeGreaterThan(START_POINTS)
+    expect(base.get('m3') ?? 0).toBeLessThan(START_POINTS)
 
     const vsStrong = duel(ana, juan)
     const vsWeak = duel(ana, luis)
@@ -184,16 +159,30 @@ describe('computePoints', () => {
     expect(strongGain).toBeGreaterThan(weakGain)
   })
 
-  it('al que ya tiene muchos puntos le sigue valiendo la pena ganarle a alguien con pocos', () => {
-    const wins = Array.from({ length: 80 }, () => duel(juan, luis))
-    const changes = pointChanges(ALL, wins)
-    const last = changes.get(wins[wins.length - 1].id)?.get('m1') ?? 0
-    // Aunque ya esté arriba y el rival esté en el piso, todavía suma.
-    expect(last).toBeGreaterThan(10)
+  it('perder contra un rival con menos puntos resta más que perder contra uno con más', () => {
+    const warmup = Array.from({ length: 8 }, () => duel(juan, luis))
+    const vsWeak = duel(luis, ana)
+    const vsStrong = duel(juan, ana)
+    const lossVsWeak =
+      pointChanges(ALL, [...warmup, vsWeak])
+        .get(vsWeak.id)
+        ?.get('m4') ?? 0
+    const lossVsStrong =
+      pointChanges(ALL, [...warmup, vsStrong])
+        .get(vsStrong.id)
+        ?.get('m4') ?? 0
+    expect(lossVsWeak).toBeLessThan(lossVsStrong)
+    expect(lossVsStrong).toBeLessThan(0)
   })
 
   it('nunca deja un puntaje negativo', () => {
-    const matches = Array.from({ length: 200 }, () => duel(juan, luis))
+    const matches = Array.from({ length: 500 }, () =>
+      buildMatch({
+        teams: { nos: [juan], ellos: [luis] },
+        target: 40,
+        scores: { nos: 40, ellos: 0 },
+      }),
+    )
     const points = computePoints(ALL, matches)
     expect(points.get('m3') ?? -1).toBeGreaterThanOrEqual(0)
   })
@@ -201,7 +190,10 @@ describe('computePoints', () => {
   it('procesa las partidas en orden cronológico sin importar el orden de entrada', () => {
     const early = buildMatch({ scores: { nos: 40, ellos: 0 } })
     early.playedAt = '2026-01-01T00:00:00.000Z'
-    const late = buildMatch({ scores: { nos: 40, ellos: 0 } })
+    const late = buildMatch({
+      winner: 'ellos',
+      scores: { nos: 10, ellos: 40 },
+    })
     late.playedAt = '2026-02-01T00:00:00.000Z'
     const a = computePoints(ALL, [early, late])
     const b = computePoints(ALL, [late, early])
@@ -224,39 +216,48 @@ describe('computePoints', () => {
   it('computePointsDelta dice cuánto cambió cada uno con la partida nueva', () => {
     const newMatch = duel(juan, luis)
     const delta = computePointsDelta(ALL, [], newMatch)
-    expect(delta.get('m1')).toBeGreaterThan(0)
-    expect(delta.get('m3')).toBe(0)
+    expect(delta.get('m1')).toBe(45)
+    expect(delta.get('m3')).toBe(-45)
+    expect(delta.get('m2')).toBe(0)
   })
 })
 
-describe('meseta', () => {
-  // Dos jugadores del mismo nivel (se alternan las victorias) terminan cerca de la
-  // meseta, sin dispararse.
-  it('dos jugadores parejos terminan cerca de los 1500 puntos', () => {
+describe('a la larga', () => {
+  it('dos jugadores parejos se quedan cerca de los 1500 puntos', () => {
     const matches = Array.from({ length: 160 }, (_, index) =>
       duel(juan, luis, index % 2 === 0 ? 'nos' : 'ellos'),
     )
     const points = computePoints(ALL, matches)
     for (const id of ['m1', 'm3']) {
-      expect(points.get(id) ?? 0).toBeGreaterThan(1250)
-      expect(points.get(id) ?? 0).toBeLessThan(1800)
+      expect(points.get(id) ?? 0).toBeGreaterThan(1450)
+      expect(points.get(id) ?? 0).toBeLessThan(1550)
     }
   })
 
-  it('quien gana más que el otro se acomoda más arriba', () => {
+  it('quien gana más que el otro queda más arriba, sin dispararse', () => {
     // m1 gana 2 de cada 3 partidas contra m3.
     const matches = Array.from({ length: 180 }, (_, index) =>
       duel(juan, luis, index % 3 === 2 ? 'ellos' : 'nos'),
     )
     const points = computePoints(ALL, matches)
-    expect(points.get('m1') ?? 0).toBeGreaterThan(1700)
-    expect(points.get('m3') ?? 0).toBeLessThan(points.get('m1') ?? 0)
+    const m1 = points.get('m1') ?? 0
+    const m3 = points.get('m3') ?? 0
+    expect(m1).toBeGreaterThan(m3)
+    // Con 2 de cada 3, la diferencia se acomoda cerca de la que corresponde a
+    // esa probabilidad (unos 180 puntos con escala 1,5), y no sigue creciendo.
+    expect(m1 - m3).toBeGreaterThan(100)
+    expect(m1 - m3).toBeLessThan(400)
   })
 
-  it('un jugador parejo ya está cerca de los 1000 puntos en unas 40 partidas', () => {
-    const matches = Array.from({ length: 40 }, (_, index) =>
-      duel(juan, luis, index % 2 === 0 ? 'nos' : 'ellos'),
-    )
-    expect(computePoints(ALL, matches).get('m1') ?? 0).toBeGreaterThan(900)
+  it('un invicto queda arriba de quien perdió más de lo que ganó', () => {
+    // Pedro gana una sola vez; Luis gana una y pierde dos.
+    const matches = [
+      duel(luis, ana, 'ellos'),
+      duel(luis, ana),
+      duel(luis, juan, 'ellos'),
+      duel(pedro, ana),
+    ]
+    const points = computePoints(ALL, matches)
+    expect(points.get('m2') ?? 0).toBeGreaterThan(points.get('m3') ?? 0)
   })
 })
