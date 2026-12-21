@@ -133,7 +133,11 @@ describe('GroupStatsScreen', () => {
     renderStats()
 
     fireEvent.click(await screen.findByRole('tab', { name: 'Individuales' }))
-    expect(screen.getAllByText(/^\d+ Pts$/)).toHaveLength(4)
+    const rows = screen.getAllByRole('link')
+    expect(rows).toHaveLength(4)
+    for (const row of rows) {
+      expect(row.textContent).toMatch(/\d+ Pts/)
+    }
   })
 
   it('ordena las estadísticas individuales por puntos, no por porcentaje', async () => {

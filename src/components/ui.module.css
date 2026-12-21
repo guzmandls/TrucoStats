@@ -474,23 +474,20 @@
   color: var(--ink-muted);
 }
 
-/* ---------- Panel con cabecera negra ---------- */
+/* ---------- Panel: título con una raya de tinta debajo ---------- */
 
 .panel {
   display: flex;
   flex-direction: column;
-  border: var(--border-width) solid var(--ink);
-  border-radius: var(--radius);
   background: transparent;
-  overflow: hidden;
 }
 
 .panelHeader {
   font-family: var(--font-display);
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  background: var(--ink);
-  color: var(--paper);
+  padding: 0 0 var(--space-2);
+  border-bottom: var(--hairline-width) solid var(--ink);
+  color: var(--ink);
   font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: var(--tracking-tight);
@@ -596,39 +593,45 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Secciones full-bleed ---------- */
+/* ---------- Secciones ---------- */
 
-/* Cada sección es una tarjeta con margen: banda negra con el título y el
-   contenido sobre crema. */
+/* En los formularios cada sección es un apartado de planilla: el título en
+   versalitas con una raya de tinta debajo y el contenido sobre el papel, sin
+   recuadro. El contenido llega hasta los bordes (sus propios márgenes lo
+   alinean con el título). */
 .section {
   display: flex;
   flex-direction: column;
-  border: var(--border-width) solid var(--ink);
-  border-radius: var(--radius);
-  overflow: hidden;
   background: var(--paper);
 }
 
-/* En las pantallas de borde a borde (estadísticas) la sección ocupa todo el
-   ancho, sin marco ni esquinas redondeadas. */
-.contentFlush .section {
-  border-width: 0 0 var(--border-width);
-  border-radius: 0;
+.content > .section + .section {
+  margin-top: var(--space-2);
 }
 
-/* Los totales siguen siendo bloques sueltos, con margen, entre las secciones. */
+.content:not(.contentFlush) .sectionBody {
+  margin-inline: calc(var(--space-4) * -1);
+}
+
+/* En las pantallas de borde a borde (estadísticas) la sección ocupa todo el
+   ancho y el título va en una banda negra. */
+.contentFlush .section {
+  border-bottom: var(--hairline-width) solid var(--line-thin);
+}
+
+/* Los totales ocupan una franja entre las secciones. */
 .contentFlush > .figures {
   flex: 0 0 auto;
-  margin: var(--space-4);
+  border-bottom: var(--hairline-width) solid var(--line-thin);
 }
 
 .sectionHead {
   font-family: var(--font-display);
   margin: 0;
   min-height: var(--tap-min);
-  padding: var(--space-2) var(--space-4);
-  background: var(--ink);
-  color: var(--paper);
+  padding: var(--space-2) 0;
+  border-bottom: var(--hairline-width) solid var(--ink);
+  color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 600;
   text-transform: uppercase;
@@ -636,6 +639,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.contentFlush .sectionHead {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 0;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 /* Botón de ayuda: el círculo es chico, pero el área tocable llega al mínimo
@@ -646,7 +656,7 @@
   justify-content: center;
   min-width: var(--tap-min);
   min-height: var(--tap-min);
-  margin: calc(var(--space-3) * -1) calc(var(--space-4) * -1)
+  margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1)
     calc(var(--space-3) * -1) 0;
   padding: 0;
   border: 0;
@@ -669,7 +679,7 @@
 }
 
 .sectionHelp:focus-visible {
-  outline: var(--border-width) solid var(--paper);
+  outline: var(--border-width) solid currentColor;
   outline-offset: calc(var(--border-width) * -1);
 }
 
@@ -710,13 +720,14 @@
 
 /* ---------- Figuras y filas de datos ---------- */
 
+/* Cifras grandes lado a lado, separadas por una línea fina, como columnas de
+   una planilla. */
 .figures {
   flex: 1;
   min-width: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: var(--space-3);
 }
 
 .figure {
@@ -726,11 +737,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  padding: var(--space-4) var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--ink);
-  color: var(--paper);
+  padding: var(--space-5) var(--space-2) var(--space-4);
+  color: var(--ink);
   text-align: center;
+}
+
+.figure + .figure {
+  border-left: var(--hairline-width) solid var(--line-thin);
 }
 
 .figureValue {
@@ -747,7 +760,7 @@
   font-weight: 600;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--paper-muted);
+  color: var(--ink-muted);
 }
 
 .statLink {
@@ -879,26 +892,36 @@
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
+  overflow: hidden;
 }
 
 .stepButton {
-  width: var(--tap-min);
-  height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-height);
+  height: var(--control-height);
   border: 0;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: inherit;
-  font-size: var(--text-lg);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
   line-height: 1;
   cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.stepButton:active:not(:disabled) {
+  background: var(--paper-press);
 }
 
 .stepButton:first-of-type {
-  border-radius: calc(var(--radius) - 2px) 0 0 calc(var(--radius) - 2px);
+  border-right: var(--hairline-width) solid var(--line-strong);
 }
 
 .stepButton:last-of-type {
-  border-radius: 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0;
+  border-left: var(--hairline-width) solid var(--line-strong);
 }
 
 .stepButton:disabled {
@@ -907,18 +930,18 @@
 }
 
 .stepButton:focus-visible {
-  outline: var(--border-width) solid var(--paper);
-  outline-offset: -3px;
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: -4px;
 }
 
 .stepValue {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
+  min-width: 64px;
   padding: 0 var(--space-2);
   color: var(--ink);
-  font-size: var(--text-md);
+  font-size: var(--text-2xl);
   font-weight: 600;
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;

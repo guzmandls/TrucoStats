@@ -107,7 +107,19 @@ export function Counter({ counter, gestures, hint }: CounterProps) {
       })}
 
       {halfwayTop !== null && (
-        <div className={styles.halfLine} style={{ top: halfwayTop }} />
+        <div
+          className={styles.halfLine}
+          style={{ top: halfwayTop }}
+          aria-hidden="true"
+        >
+          {/* La línea de la mitad separa las malas de las buenas. */}
+          <span className={styles.halfLabel} data-side="malas">
+            Malas
+          </span>
+          <span className={styles.halfLabel} data-side="buenas">
+            Buenas
+          </span>
+        </div>
       )}
 
       {hint && !counter.started && <p className={styles.hint}>{hint}</p>}
