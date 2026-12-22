@@ -177,6 +177,7 @@ Dibujar los segmentos con el dedo sigue descartado: los cuadrados se dibujan sol
 | Deslizar hacia arriba y mantener el dedo apoyado | Igual que mantener apretado: sigue sumando hasta soltar (todo cuenta como una sola jugada). |
 | Deslizar hacia abajo un tramo corto (unos 32 px) | Resta un punto. |
 | Deslizar hacia abajo y mantener el dedo apoyado | Resta de a uno, cada vez más rápido, hasta soltar. |
+| Deslizar sobre la línea del medio (una franja de 44 px) | Mueve la hoja hacia arriba o hacia abajo, sin anotar. |
 
 - El equipo se decide al apoyar el dedo: si el dedo cruza la línea del medio, el gesto sigue siendo del equipo donde empezó.
 - El toque cuenta al levantar el dedo. Un movimiento chico e involuntario (hasta 10 px) no lo anula; un deslizamiento hacia un costado, o uno vertical más corto que el tramo, no anota nada.
@@ -224,7 +225,8 @@ Dibujar los segmentos con el dedo sigue descartado: los cuadrados se dibujan sol
 ### 4.4. Distribución visual del contador
 
 - Arriba, la barra negra con Volver, el cronómetro y el menú (hamburguesa) con las mismas opciones que la pantalla principal, más "Instrucciones de uso" y el cambio del puntaje de victoria.
-- Debajo, el marcador: una banda negra dividida al medio con el nombre de cada equipo en versalitas y su puntaje en números grandes. La línea del medio del marcador va de la barra de arriba a la hoja. El objetivo ("a 30") cuelga de la línea crema que separa la barra de arriba del marcador, justo donde empieza la línea del medio: es una lengüeta crema pegada a esa línea (no un recuadro suelto).
+- Debajo, el marcador: una banda negra dividida al medio con el nombre de cada equipo en versalitas y su puntaje en números grandes. La línea del medio del marcador va de la barra de arriba a la hoja. El objetivo ("a 30", con la "A" bien visible) cuelga de la línea crema que separa la barra de arriba del marcador, justo donde empieza la línea del medio: es una lengüeta crema pegada a esa línea (no un recuadro suelto). Es un botón: al tocarlo se abre "Puntuación máxima" con − y + para cambiarla.
+- Debajo de cada puntaje, el indicador "Malas | Buenas" con la parte actual del equipo resaltada en crema. Está siempre a la vista, aunque la hoja esté corrida. Un equipo está en buenas cuando pasa la mitad del objetivo (a 30, desde 16).
 - Debajo, la hoja: dos mitades verticales separadas por una línea fina, la izquierda para "Nosotros" y la derecha para "Ellos". Ocupa todo el alto disponible.
 - Abajo, la barra fija negra con el botón N | E y los dos Deshacer. La línea que divide la hoja termina donde empieza la barra: en la barra, la división solo aparece dentro del botón N | E.
 - Ninguna línea termina en el aire: cada línea llega a otra línea, a un borde o a otra zona.
@@ -232,13 +234,15 @@ Dibujar los segmentos con el dedo sigue descartado: los cuadrados se dibujan sol
 **La hoja**
 
 - Simula una hoja con renglones horizontales finos; cada cuadrado se apoya sobre un renglón y ocupa casi todo su lugar (el 78 % del alto).
-- La partida entera entra en la hoja, sin desplazarse: el tamaño de los cuadrados se calcula según el alto disponible y el objetivo. Si a una columna los cuadrados quedarían muy chicos (partidas largas o pantallas bajas), cada mitad se divide en dos columnas: la primera mitad de la partida a la izquierda y la segunda a la derecha.
-- En una sola columna, una línea de tinta de borde a borde marca la mitad de la partida (sin rótulos).
+- Los cuadrados van siempre en una sola columna por equipo (nunca en dos). Su tamaño se calcula para que una parte entera (las malas o las buenas) entre en la pantalla sin moverla.
+- Cada mitad se mueve por su cuenta: mientras el equipo está en malas muestra las malas desde arriba; cuando pasa a buenas, su mitad se corre sola y muestra las buenas desde arriba, como si la partida empezara de nuevo (la línea del medio queda un renglón debajo del borde). Si vuelve a malas (al restar o deshacer), vuelve a mostrar las malas. Así casi nunca hace falta mover la hoja.
+- Igual se puede mover en cualquier momento deslizando sobre la línea del medio (o con la rueda del mouse): se mueven las dos mitades juntas y, al soltar, se acomodan a un renglón entero para que los renglones de los dos equipos queden alineados. Cuando un equipo anota, su mitad vuelve sola a su lugar.
+- Una línea de tinta marca la mitad de la partida en cada mitad de la hoja (sin rótulos).
 - Con el celular acostado el marcador se compacta para dejarle alto a la hoja.
 
 **Cambio del puntaje de victoria**
 
-- El puntaje de victoria no se muestra dentro de la hoja: se ve en el sello del marcador y se cambia desde el menú.
+- El puntaje de victoria no se muestra dentro de la hoja: se ve en el objetivo del marcador y se cambia tocándolo o desde el menú.
 - La opción del menú muestra el puntaje actual entre dos botones "−" y "+", que lo ajustan de 5 en 5.
 - El botón "−" se deshabilita cuando el puntaje ya no puede bajar sin quedar en un valor alcanzado.
 

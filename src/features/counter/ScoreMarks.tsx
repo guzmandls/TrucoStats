@@ -30,20 +30,16 @@ export function ScoreMarks({ points, layout }: ScoreMarksProps) {
   return (
     <div className={styles.marks} aria-hidden="true">
       {filled.map((segments, index) => {
-        const { top, column } = slotPosition(layout, index)
+        const top = slotPosition(layout, index)
         return (
           <div
             key={index}
             className={styles.block}
-            data-column={column}
             style={{
               top: top + layout.block - mark,
               width: mark,
               height: mark,
-              left:
-                layout.columns === 2
-                  ? `calc(${column === 0 ? 25 : 75}% - ${mark / 2}px)`
-                  : `calc(50% - ${mark / 2}px)`,
+              left: `calc(50% - ${mark / 2}px)`,
             }}
           >
             <TallyMark

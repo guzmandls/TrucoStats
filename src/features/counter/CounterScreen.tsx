@@ -18,11 +18,14 @@ import {
   HeaderIconButton,
   HeaderMenu,
   PageHeader,
+  Stepper,
   TextInput,
 } from '../../components/ui'
 import { HoldButton } from '../../components/HoldButton'
 import { isRegistered, useSession } from '../../lib/session'
 import { Counter } from './Counter'
+import { PhaseTag } from './PhaseTag'
+import { phaseOf } from './sheetLayout'
 import type { Team } from './counterLogic'
 import {
   useScoreGestures,
@@ -76,6 +79,7 @@ export function CounterScreen() {
   const [busy, setBusy] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [showingHelp, setShowingHelp] = useState(false)
+  const [choosingTarget, setChoosingTarget] = useState(false)
   const session = useSession()
   const canShare = isRegistered(session)
   const inGroup = counter.context.type === 'group' && !!counter.context.groupId
@@ -94,7 +98,11 @@ export function CounterScreen() {
   const winner = counter.winner
   // Los gestos sobre la hoja se cortan con cualquier diálogo abierto.
   const dialogOpen =
-    counter.awaitingConfirmation || canceling || sharing || showingHelp
+    counter.awaitingConfirmation ||
+    canceling ||
+    sharing ||
+    showingHelp ||
+    choosingTarget
   const gestures = useScoreGestures(
     {
       add: counter.startIncrement,
@@ -166,7 +174,12 @@ export function CounterScreen() {
         }
       />
 
-      <Scoreboard counter={counter} run={gestures.run} drag={gestures.drag} />
+      <Scoreboard
+        counter={counter}
+        run={gestures.run}
+        drag={gestures.drag}
+        onTarget={() => setChoosingTarget(true)}
+      />
 
       <Counter counter={counter} gestures={gestures} />
 
@@ -220,6 +233,27 @@ export function CounterScreen() {
       )}
 
       {showingHelp && <GesturesHelp onClose={() => setShowingHelp(false)} />}
+
+      {choosingTarget && (
+        <Dialog
+          title="Puntuación máxima"
+          onClose={() => setChoosingTarget(false)}
+          closeButton
+        >
+          <div className={styles.targetDialog}>
+            <Stepper
+              value={counter.target}
+              min={counter.minTarget}
+              max={MAX_TARGET}
+              decreaseLabel="Bajar puntuación máxima"
+              increaseLabel="Subir puntuación máxima"
+              onDecrease={() => counter.setTarget(counter.target - TARGET_STEP)}
+              onIncrease={() => counter.setTarget(counter.target + TARGET_STEP)}
+            />
+          </div>
+          <Button onClick={() => setChoosingTarget(false)}>Listo</Button>
+        </Dialog>
+      )}
 
       {sharing && canShareLive && counter.context.shareId && (
         <ShareLiveDialog
@@ -288,8 +322,11 @@ function Scoreboard({
   counter,
   run,
   drag,
+  onTarget,
 }: {
   counter: CounterController
+  // Tocar el objetivo abre el cambio de puntuación máxima.
+  onTarget: () => void
   run: ScoreRun | null
   // Mientras se desliza, el +1 o el −1 aparece junto al puntaje, cada vez más
   // firme hasta que cuenta.
@@ -330,15 +367,21 @@ function Scoreboard({
               )
             )}
           </span>
+          <PhaseTag
+            team={team}
+            phase={phaseOf(counter.points(team), counter.target)}
+          />
         </div>
       ))}
-      <span
+      <button
+        type="button"
         className={styles.target}
-        aria-label={`Partida a ${counter.target}`}
+        onClick={onTarget}
+        aria-label={`Partida a ${counter.target}. Cambiar puntuación máxima`}
       >
         <span className={styles.targetCaption}>a</span>
         {counter.target}
-      </span>
+      </button>
     </div>
   )
 }
@@ -360,6 +403,13 @@ function GesturesHelp({ onClose }: { onClose: () => void }) {
         <dd>Resta un punto.</dd>
         <dt>Deslizar hacia abajo y mantener</dt>
         <dd>Resta de a uno hasta soltar.</dd>
+        <dt>Deslizar sobre la línea del medio</dt>
+        <dd>
+          Mueve la hoja hacia arriba o hacia abajo, sin anotar. Al pasar a
+          buenas, la hoja de ese equipo arranca de nuevo desde arriba.
+        </dd>
+        <dt>Tocar «a 30»</dt>
+        <dd>Cambia la puntuación máxima.</dd>
         <dt>N y E</dt>
         <dd>Suman a Nosotros y a Ellos; también se pueden mantener.</dd>
         <dt>

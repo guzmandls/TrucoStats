@@ -391,3 +391,72 @@ describe('gestos del contador: menú abierto', () => {
     ).toBeNull()
   })
 })
+
+describe('hoja: malas, buenas y desplazamiento', () => {
+  it('el marcador muestra siempre si cada equipo está en malas o en buenas', () => {
+    renderCounter()
+    expect(screen.getByTestId('phase-nos')).toHaveAccessibleName('En malas')
+    for (let i = 0; i < 16; i += 1) {
+      tap('nos')
+    }
+    expect(screen.getByTestId('phase-nos')).toHaveAccessibleName('En buenas')
+    expect(screen.getByTestId('phase-ellos')).toHaveAccessibleName('En malas')
+  })
+
+  it('al pasar a buenas, solo la mitad de ese equipo arranca de nuevo desde arriba', () => {
+    renderCounter()
+    expect(zone('nos').dataset.offset).toBe('0')
+    for (let i = 0; i < 16; i += 1) {
+      tap('nos')
+    }
+    expect(Number(zone('nos').dataset.offset)).toBeGreaterThan(0)
+    expect(zone('ellos').dataset.offset).toBe('0')
+    // Al volver a malas (deshacer), vuelve a mostrar las malas.
+    swipeDown('nos')
+    up('nos')
+    expect(zone('nos').dataset.offset).toBe('0')
+  })
+
+  it('deslizar sobre la línea del medio mueve la hoja sin anotar', () => {
+    renderCounter()
+    const scroller = screen.getByTestId('sheet-scroller')
+    fireEvent.pointerDown(scroller, { pointerId: 5, clientY: 400 })
+    fireEvent.pointerMove(scroller, { pointerId: 5, clientY: 300 })
+    fireEvent.pointerUp(scroller, { pointerId: 5, clientY: 300 })
+    expect(score('nos')).toBe(0)
+    expect(score('ellos')).toBe(0)
+    expect(Number(zone('nos').dataset.offset)).toBeGreaterThan(0)
+    expect(zone('nos').dataset.offset).toBe(zone('ellos').dataset.offset)
+  })
+
+  it('tocar el objetivo del marcador abre el cambio de puntuación máxima', () => {
+    renderCounter()
+    fireEvent.click(
+      screen.getByRole('button', { name: /Partida a 30\. Cambiar/ }),
+    )
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Subir puntuación máxima' }),
+    )
+    expect(
+      screen.getByRole('button', { name: /Partida a 35\. Cambiar/ }),
+    ).toBeInTheDocument()
+    // Con el cambio abierto, tocar la hoja no anota.
+    tap('nos')
+    expect(score('nos')).toBe(0)
+  })
+})
+
+describe('hoja: volver a su lugar', () => {
+  it('después de mover la hoja, anotar un punto la devuelve a su lugar', () => {
+    renderCounter()
+    const scroller = screen.getByTestId('sheet-scroller')
+    fireEvent.pointerDown(scroller, { pointerId: 5, clientY: 400 })
+    fireEvent.pointerMove(scroller, { pointerId: 5, clientY: 300 })
+    fireEvent.pointerUp(scroller, { pointerId: 5, clientY: 300 })
+    expect(Number(zone('nos').dataset.offset)).toBeGreaterThan(0)
+    tap('nos')
+    expect(zone('nos').dataset.offset).toBe('0')
+    // La otra mitad, que no anotó, queda donde se la dejó.
+    expect(Number(zone('ellos').dataset.offset)).toBeGreaterThan(0)
+  })
+})

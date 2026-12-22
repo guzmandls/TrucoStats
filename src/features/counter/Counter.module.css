@@ -8,6 +8,15 @@
   display: flex;
   overflow: hidden;
   background-color: var(--paper);
+}
+
+/* Cada mitad es la zona de su equipo, con sus propios renglones: cada una se
+   corre por su cuenta (malas o buenas), y los renglones se corren con ella. */
+.half {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
   background-image: repeating-linear-gradient(
     to bottom,
     var(--line) 0,
@@ -15,18 +24,37 @@
     transparent 1px,
     transparent var(--row-height)
   );
-}
-
-/* Cada mitad es la zona de su equipo. */
-.half {
-  position: relative;
-  flex: 1;
-  min-width: 0;
   transition: background-color var(--duration-fast) ease;
 }
 
 .half + .half {
   border-left: var(--divider-width) solid var(--line-strong);
+}
+
+/* Los cuadrados y la línea del medio de una mitad. */
+.track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+}
+
+/* Franja invisible sobre la línea que separa a los equipos: deslizar ahí mueve
+   la hoja hacia arriba o hacia abajo, sin anotar. */
+.scroller {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--tap-min);
+  transform: translateX(-50%);
+  cursor: ns-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* La hoja de quien anota: tocar, mantener y deslizar son gestos de la app, no
@@ -48,18 +76,6 @@
 
 .repeating {
   background-color: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-
-/* En partidas largas, cada equipo usa dos columnas: la primera mitad y la
-   segunda, separadas por una línea fina. */
-.splitLine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: var(--hairline-width);
-  background: var(--line-thin);
-  pointer-events: none;
 }
 
 /* La línea del medio de la partida: la mitad del objetivo. */

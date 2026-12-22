@@ -1,61 +1,86 @@
 // Dónde va cada cuadrado de un equipo en la hoja. La hoja se arma con el
 // objetivo de la partida: hay un lugar para cada cuadrado (un cuadrado cada 5
-// puntos), y la línea del medio separa la primera mitad de la segunda (las
-// "malas" de las "buenas"). Con pocos cuadrados van en una columna; con muchos
-// (partidas largas) van en dos: la primera mitad a la izquierda y la segunda a
-// la derecha.
+// puntos), todos en una columna, y la línea del medio separa la primera mitad
+// de la segunda (las "malas" de las "buenas").
+//
+// El tamaño se calcula para que una parte entera (malas o buenas) entre en la
+// pantalla. Mientras un equipo está en malas, su mitad muestra las malas desde
+// arriba; cuando pasa a buenas, su mitad se corre para mostrar las buenas desde
+// arriba, como si la partida empezara de nuevo. La hoja completa es más alta que
+// la pantalla, y se puede mover deslizando sobre la línea del medio.
 export interface SheetLayout {
-  // Alto de cada lugar (tres renglones); el cuadrado ocupa dos.
+  // Alto de cada lugar (tres renglones).
   block: number
   // Cuadrados en total y en la primera mitad.
   total: number
   half: number
-  columns: 1 | 2
 }
 
-// Posición (arriba y columna) del lugar `index`.
-export function slotPosition(
-  layout: SheetLayout,
-  index: number,
-): { top: number; column: 0 | 1 } {
-  const row = layout.block / 3
-  if (layout.columns === 2) {
-    const second = index >= layout.half
-    return {
-      top: (second ? index - layout.half : index) * layout.block,
-      column: second ? 1 : 0,
-    }
-  }
-  // En una columna, la segunda mitad baja un renglón: ahí va la línea del medio.
-  const gap = index >= layout.half && layout.half > 0 ? row : 0
-  return { top: index * layout.block + gap, column: 0 }
-}
+export type Phase = 'malas' | 'buenas'
 
 // Tope del lugar de cada cuadrado: más grande ya no se lee mejor.
 const MAX_BLOCK = 120
-// Debajo de este alto los cuadrados se pasan a dos columnas por equipo.
-const MIN_SINGLE_BLOCK = 60
 
-// Arma la hoja para que entre la partida entera sin desplazarse: calcula el
-// tamaño de cada lugar según el alto y el ancho disponibles.
+// Los puntos de las malas: la mitad del objetivo, redondeada a un cuadrado
+// entero (a 30, 15; a 40, 20).
+export function halfPoints(target: number): number {
+  const total = Math.max(1, Math.ceil(target / 5))
+  return Math.min(total, Math.round(target / 2 / 5)) * 5
+}
+
+// Un equipo está en buenas cuando pasó la mitad.
+export function phaseOf(points: number, target: number): Phase {
+  const half = halfPoints(target)
+  return half > 0 && points > half ? 'buenas' : 'malas'
+}
+
+// Posición (arriba) del lugar `index` dentro de la hoja completa.
+export function slotPosition(layout: SheetLayout, index: number): number {
+  const row = layout.block / 3
+  // La segunda mitad baja un renglón: ahí va la línea del medio.
+  const gap = index >= layout.half && layout.half > 0 ? row : 0
+  return index * layout.block + gap
+}
+
+// Alto de la hoja completa: todos los lugares, el renglón de la línea del medio
+// y uno de papel libre abajo.
+export function sheetHeight(layout: SheetLayout): number {
+  const row = layout.block / 3
+  return layout.total * layout.block + (layout.half > 0 ? row : 0) + row
+}
+
+// Dónde arranca la vista de cada parte: las malas desde el principio; las
+// buenas con la línea del medio un renglón debajo del borde de arriba, así los
+// cuadrados de buenas quedan donde estaban los de malas.
+export function phaseOffset(layout: SheetLayout, phase: Phase): number {
+  return phase === 'buenas' ? layout.half * layout.block : 0
+}
+
+// Cuánto se puede correr la hoja como máximo para un alto de pantalla dado.
+// Siempre alcanza para mostrar las buenas desde arriba (debajo queda papel
+// libre si la hoja es más corta que la pantalla).
+export function maxOffset(layout: SheetLayout, height: number): number {
+  return Math.max(
+    0,
+    sheetHeight(layout) - height,
+    phaseOffset(layout, 'buenas'),
+  )
+}
+
+// Arma la hoja para el alto y el ancho disponibles.
 export function sheetLayout(
   target: number,
   height: number,
   halfWidth: number,
 ): SheetLayout {
   const total = Math.max(1, Math.ceil(target / 5))
-  const half = Math.min(total, Math.round(target / 2 / 5))
-  // Una columna: todos los lugares, un renglón para la línea del medio y otro
-  // de papel libre abajo (para que el último cuadrado no toque el borde).
-  const single = Math.min(
+  const half = halfPoints(target) / 5
+  // La parte más larga (malas o buenas) entra entera, con un renglón libre.
+  const phaseSlots = Math.max(half, total - half, 1)
+  const block = Math.min(
     MAX_BLOCK,
-    height / (total + (half > 0 ? 2 / 3 : 1 / 3)),
+    height / (phaseSlots + 1 / 3),
     halfWidth * 1.05,
   )
-  if (single >= MIN_SINGLE_BLOCK || height <= 0) {
-    return { block: Math.max(single, 0), total, half, columns: 1 }
-  }
-  const rows = Math.max(half, total - half)
-  const double = Math.min(MAX_BLOCK, height / (rows + 1 / 3), halfWidth * 0.5)
-  return { block: double, total, half, columns: 2 }
+  return { block: Math.max(block, 0), total, half }
 }

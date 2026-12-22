@@ -8,6 +8,8 @@ import {
   PageHeader,
 } from '../../components/ui'
 import { Counter } from '../counter/Counter'
+import { PhaseTag } from '../counter/PhaseTag'
+import { phaseOf } from '../counter/sheetLayout'
 import { AWAY_LIMIT_MS, formatClock } from '../counter/gameTimer'
 import counterStyles from '../counter/CounterScreen.module.css'
 import { participantNames } from '../matches/format'
@@ -132,6 +134,10 @@ export function LiveMatchView({
                 {state.scores[side]}
               </span>
             </span>
+            <PhaseTag
+              team={side}
+              phase={phaseOf(state.scores[side], state.target)}
+            />
           </div>
         ))}
         <span

@@ -1,9 +1,18 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ScoreMarks } from './ScoreMarks'
-import { sheetLayout, slotPosition, type SheetLayout } from './sheetLayout'
+import {
+  halfPoints,
+  maxOffset,
+  phaseOf,
+  phaseOffset,
+  sheetHeight,
+  sheetLayout,
+  slotPosition,
+  type SheetLayout,
+} from './sheetLayout'
 
-const LAYOUT: SheetLayout = { block: 90, total: 6, half: 3, columns: 1 }
+const LAYOUT: SheetLayout = { block: 90, total: 6, half: 3 }
 
 // Los trazos del cuadrado, en el orden en que se dibujan.
 function paths(container: HTMLElement): SVGPathElement[] {
@@ -71,28 +80,49 @@ describe('ScoreMarks', () => {
 })
 
 describe('hoja del contador', () => {
-  it('a 30, en un celular, entran los 6 cuadrados en una columna', () => {
+  it('a 30, las malas (3 cuadrados) entran enteras en la pantalla', () => {
     const layout = sheetLayout(30, 600, 195)
-    expect(layout.columns).toBe(1)
     expect(layout.total).toBe(6)
     expect(layout.half).toBe(3)
-    // Seis lugares y el renglón de la línea del medio caben en el alto.
-    const last = slotPosition(layout, 5)
-    expect(last.top + layout.block).toBeLessThanOrEqual(600)
+    expect(slotPosition(layout, 2) + layout.block).toBeLessThanOrEqual(600)
   })
 
   it('la segunda mitad baja un renglón para dejar lugar a la línea del medio', () => {
     const layout = sheetLayout(30, 600, 195)
     const before = slotPosition(layout, 2)
     const after = slotPosition(layout, 3)
-    expect(after.top - before.top).toBeCloseTo(layout.block + layout.block / 3)
+    expect(after - before).toBeCloseTo(layout.block + layout.block / 3)
   })
 
-  it('una partida larga pasa a dos columnas: la primera mitad y la segunda', () => {
+  it('una partida larga sigue en una sola columna, más alta que la pantalla', () => {
     const layout = sheetLayout(100, 600, 195)
-    expect(layout.columns).toBe(2)
-    expect(slotPosition(layout, 0).column).toBe(0)
-    expect(slotPosition(layout, 10).column).toBe(1)
-    expect(slotPosition(layout, 19).top + layout.block).toBeLessThanOrEqual(600)
+    expect(layout.total).toBe(20)
+    expect(sheetHeight(layout)).toBeGreaterThan(600)
+    expect(maxOffset(layout, 600)).toBeGreaterThan(0)
+    // Cada parte (10 cuadrados) entra entera.
+    expect(10 * layout.block + layout.block / 3).toBeLessThanOrEqual(600 + 0.01)
+  })
+
+  it('en buenas la vista arranca con la línea del medio un renglón abajo del borde', () => {
+    const layout = sheetLayout(30, 600, 195)
+    const offset = phaseOffset(layout, 'buenas')
+    expect(slotPosition(layout, layout.half) - offset).toBeCloseTo(
+      layout.block / 3,
+    )
+    // Los cuadrados de buenas entran enteros.
+    expect(
+      slotPosition(layout, layout.total - 1) + layout.block - offset,
+    ).toBeLessThanOrEqual(600 + 0.01)
+    expect(phaseOffset(layout, 'malas')).toBe(0)
+  })
+
+  it('malas hasta la mitad y buenas después', () => {
+    expect(halfPoints(30)).toBe(15)
+    expect(halfPoints(40)).toBe(20)
+    expect(phaseOf(0, 30)).toBe('malas')
+    expect(phaseOf(15, 30)).toBe('malas')
+    expect(phaseOf(16, 30)).toBe('buenas')
+    expect(phaseOf(20, 40)).toBe('malas')
+    expect(phaseOf(21, 40)).toBe('buenas')
   })
 })
