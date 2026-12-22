@@ -145,7 +145,9 @@ function PhaseLabel({ team, phase }: { team: Team; phase: Phase }) {
       data-team={team}
       data-testid={`phase-${team}`}
     >
-      {phase === 'buenas' ? 'Buenas' : 'Malas'}
+      <span className={styles.phaseWord}>
+        {phase === 'buenas' ? 'Buenas' : 'Malas'}
+      </span>
     </span>
   )
 }

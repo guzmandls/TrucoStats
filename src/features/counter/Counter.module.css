@@ -82,8 +82,9 @@
   position: absolute;
   z-index: 1;
   top: 0;
-  display: flex;
+  display: grid;
   align-items: center;
+  justify-items: center;
   /* Un píxel más que el renglón, así la línea de abajo queda centrada sobre
      él. */
   height: calc(var(--row-height) + 1px);
@@ -98,6 +99,19 @@
   letter-spacing: var(--tracking-tight);
   color: var(--ink);
   pointer-events: none;
+}
+
+/* El recuadro tiene siempre el ancho de la palabra más larga ("Buenas"):
+   una copia invisible ocupa el mismo lugar que la palabra, así al pasar de
+   malas a buenas no cambia de ancho. */
+.phaseWord,
+.phase::after {
+  grid-area: 1 / 1;
+}
+
+.phase::after {
+  content: 'Buenas';
+  visibility: hidden;
 }
 
 .phase[data-team='nos'] {
