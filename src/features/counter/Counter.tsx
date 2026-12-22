@@ -105,7 +105,10 @@ export function Counter({ counter, gestures }: CounterProps) {
         <div
           className={styles.halfLine}
           data-testid="half-line"
-          style={{ top: `${halfLinePosition(layout)}px` }}
+          // En el renglón libre entre las malas y las buenas: un renglón
+          // debajo del último cuadrado de las malas (que se apoya en el final
+          // de las malas), así no queda pegada a él.
+          style={{ top: `${halfLinePosition(layout) + row}px` }}
         />
       )}
     </div>
