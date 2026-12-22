@@ -24,8 +24,6 @@ import {
 import { HoldButton } from '../../components/HoldButton'
 import { isRegistered, useSession } from '../../lib/session'
 import { Counter } from './Counter'
-import { PhaseTag } from './PhaseTag'
-import { phaseOf } from './sheetLayout'
 import type { Team } from './counterLogic'
 import {
   useScoreGestures,
@@ -367,10 +365,6 @@ function Scoreboard({
               )
             )}
           </span>
-          <PhaseTag
-            team={team}
-            phase={phaseOf(counter.points(team), counter.target)}
-          />
         </div>
       ))}
       <button

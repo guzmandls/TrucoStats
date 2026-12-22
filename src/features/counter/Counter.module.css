@@ -88,3 +88,36 @@
   background: var(--ink);
   pointer-events: none;
 }
+
+/* "Malas" / "Buenas": ocupa el primer renglón, pegado al borde de afuera. La
+   línea de abajo cae justo sobre el primer renglón y la del costado sube hasta
+   el borde de arriba: no hay líneas sueltas. */
+.phase {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  /* Un píxel más que el renglón, así la línea de abajo queda centrada sobre
+     él. */
+  height: calc(var(--row-height) + 1px);
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-width) solid var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.phase[data-team='nos'] {
+  left: 0;
+  border-right: var(--border-width) solid var(--ink);
+}
+
+.phase[data-team='ellos'] {
+  right: 0;
+  border-left: var(--border-width) solid var(--ink);
+}

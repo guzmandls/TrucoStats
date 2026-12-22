@@ -393,14 +393,14 @@ describe('gestos del contador: menú abierto', () => {
 })
 
 describe('hoja: malas, buenas y desplazamiento', () => {
-  it('el marcador muestra siempre si cada equipo está en malas o en buenas', () => {
+  it('cada mitad dice solo la parte en la que está su equipo', () => {
     renderCounter()
-    expect(screen.getByTestId('phase-nos')).toHaveAccessibleName('En malas')
+    expect(screen.getByTestId('phase-nos')).toHaveTextContent(/^Malas$/)
     for (let i = 0; i < 16; i += 1) {
       tap('nos')
     }
-    expect(screen.getByTestId('phase-nos')).toHaveAccessibleName('En buenas')
-    expect(screen.getByTestId('phase-ellos')).toHaveAccessibleName('En malas')
+    expect(screen.getByTestId('phase-nos')).toHaveTextContent(/^Buenas$/)
+    expect(screen.getByTestId('phase-ellos')).toHaveTextContent(/^Malas$/)
   })
 
   it('al pasar a buenas, solo la mitad de ese equipo arranca de nuevo desde arriba', () => {

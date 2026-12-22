@@ -13,8 +13,9 @@ import {
   maxOffset,
   phaseOf,
   phaseOffset,
+  halfLinePosition,
   sheetLayout,
-  slotPosition,
+  type Phase,
   type SheetLayout,
 } from './sheetLayout'
 import { type CounterController } from './useCounter'
@@ -196,6 +197,7 @@ export function Counter({ counter, gestures }: CounterProps) {
               offset={offset}
               points={counter.points(team)}
             />
+            <PhaseLabel team={team} phase={phase(team)} />
           </div>
         )
       })}
@@ -237,10 +239,25 @@ function SheetTrack({
       {layout.half > 0 && (
         <div
           className={styles.halfLine}
-          style={{ top: slotPosition(layout, layout.half) }}
+          style={{ top: halfLinePosition(layout) }}
           aria-hidden="true"
         />
       )}
     </div>
+  )
+}
+
+// "Malas" o "Buenas" en la esquina de arriba de la mitad (hacia afuera), en el
+// renglón de título: una línea debajo, sobre el renglón, y otra al costado,
+// hasta el borde de arriba. Queda fijo aunque la hoja se mueva.
+function PhaseLabel({ team, phase }: { team: Team; phase: Phase }) {
+  return (
+    <span
+      className={styles.phase}
+      data-team={team}
+      data-testid={`phase-${team}`}
+    >
+      {phase === 'buenas' ? 'Buenas' : 'Malas'}
+    </span>
   )
 }

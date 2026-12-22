@@ -2,6 +2,7 @@ import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ScoreMarks } from './ScoreMarks'
 import {
+  halfLinePosition,
   halfPoints,
   maxOffset,
   phaseOf,
@@ -80,14 +81,16 @@ describe('ScoreMarks', () => {
 })
 
 describe('hoja del contador', () => {
-  it('a 30, las malas (3 cuadrados) entran enteras en la pantalla', () => {
+  it('a 30, las malas entran enteras: renglón de título y 3 cuadrados', () => {
     const layout = sheetLayout(30, 600, 195)
     expect(layout.total).toBe(6)
     expect(layout.half).toBe(3)
+    // El primer cuadrado va después del renglón de título.
+    expect(slotPosition(layout, 0)).toBeCloseTo(layout.block / 3)
     expect(slotPosition(layout, 2) + layout.block).toBeLessThanOrEqual(600)
   })
 
-  it('la segunda mitad baja un renglón para dejar lugar a la línea del medio', () => {
+  it('las buenas también empiezan con su renglón de título', () => {
     const layout = sheetLayout(30, 600, 195)
     const before = slotPosition(layout, 2)
     const after = slotPosition(layout, 3)
@@ -99,20 +102,19 @@ describe('hoja del contador', () => {
     expect(layout.total).toBe(20)
     expect(sheetHeight(layout)).toBeGreaterThan(600)
     expect(maxOffset(layout, 600)).toBeGreaterThan(0)
-    // Cada parte (10 cuadrados) entra entera.
-    expect(10 * layout.block + layout.block / 3).toBeLessThanOrEqual(600 + 0.01)
+    // Cada parte (título y 10 cuadrados) entra entera.
+    expect(slotPosition(layout, 9) + layout.block).toBeLessThanOrEqual(600)
   })
 
-  it('en buenas la vista arranca con la línea del medio un renglón abajo del borde', () => {
+  it('en buenas la mitad se ve exactamente igual que las malas al empezar', () => {
     const layout = sheetLayout(30, 600, 195)
     const offset = phaseOffset(layout, 'buenas')
+    // El primer cuadrado de buenas queda donde estaba el primero de malas.
     expect(slotPosition(layout, layout.half) - offset).toBeCloseTo(
-      layout.block / 3,
+      slotPosition(layout, 0),
     )
-    // Los cuadrados de buenas entran enteros.
-    expect(
-      slotPosition(layout, layout.total - 1) + layout.block - offset,
-    ).toBeLessThanOrEqual(600 + 0.01)
+    // La línea del medio queda en el borde de arriba, no a la vista.
+    expect(halfLinePosition(layout) - offset).toBe(0)
     expect(phaseOffset(layout, 'malas')).toBe(0)
   })
 

@@ -4,10 +4,12 @@
 // de la segunda (las "malas" de las "buenas").
 //
 // El tamaño se calcula para que una parte entera (malas o buenas) entre en la
-// pantalla. Mientras un equipo está en malas, su mitad muestra las malas desde
-// arriba; cuando pasa a buenas, su mitad se corre para mostrar las buenas desde
-// arriba, como si la partida empezara de nuevo. La hoja completa es más alta que
-// la pantalla, y se puede mover deslizando sobre la línea del medio.
+// pantalla. Cada parte empieza con un renglón libre, donde se lee "Malas" o
+// "Buenas", y después sus cuadrados. Mientras un equipo está en malas, su mitad
+// muestra las malas desde arriba; cuando pasa a buenas, su mitad se corre para
+// mostrar las buenas desde arriba, exactamente igual que al empezar. La hoja
+// completa es más alta que la pantalla, y se puede mover deslizando sobre la
+// línea del medio.
 export interface SheetLayout {
   // Alto de cada lugar (tres renglones).
   block: number
@@ -34,26 +36,31 @@ export function phaseOf(points: number, target: number): Phase {
   return half > 0 && points > half ? 'buenas' : 'malas'
 }
 
-// Posición (arriba) del lugar `index` dentro de la hoja completa.
+// Posición (arriba) del lugar `index` dentro de la hoja completa. Cada parte
+// arranca con su renglón de título.
 export function slotPosition(layout: SheetLayout, index: number): number {
   const row = layout.block / 3
-  // La segunda mitad baja un renglón: ahí va la línea del medio.
-  const gap = index >= layout.half && layout.half > 0 ? row : 0
-  return index * layout.block + gap
+  const buenas = index >= layout.half && layout.half > 0
+  return row + index * layout.block + (buenas ? row : 0)
 }
 
-// Alto de la hoja completa: todos los lugares, el renglón de la línea del medio
-// y uno de papel libre abajo.
+// Dónde va la línea del medio: donde terminan las malas y empieza el renglón de
+// título de las buenas.
+export function halfLinePosition(layout: SheetLayout): number {
+  return layout.block / 3 + layout.half * layout.block
+}
+
+// Alto de la hoja completa: los dos renglones de título, todos los lugares y
+// uno de papel libre abajo.
 export function sheetHeight(layout: SheetLayout): number {
   const row = layout.block / 3
-  return layout.total * layout.block + (layout.half > 0 ? row : 0) + row
+  return row + layout.total * layout.block + (layout.half > 0 ? row : 0) + row
 }
 
 // Dónde arranca la vista de cada parte: las malas desde el principio; las
-// buenas con la línea del medio un renglón debajo del borde de arriba, así los
-// cuadrados de buenas quedan donde estaban los de malas.
+// buenas desde la línea del medio, así se ven igual que las malas al empezar.
 export function phaseOffset(layout: SheetLayout, phase: Phase): number {
-  return phase === 'buenas' ? layout.half * layout.block : 0
+  return phase === 'buenas' ? halfLinePosition(layout) : 0
 }
 
 // Cuánto se puede correr la hoja como máximo para un alto de pantalla dado.
@@ -75,11 +82,12 @@ export function sheetLayout(
 ): SheetLayout {
   const total = Math.max(1, Math.ceil(target / 5))
   const half = halfPoints(target) / 5
-  // La parte más larga (malas o buenas) entra entera, con un renglón libre.
+  // La parte más larga (malas o buenas) entra entera, con su renglón de título
+  // arriba y uno libre abajo.
   const phaseSlots = Math.max(half, total - half, 1)
   const block = Math.min(
     MAX_BLOCK,
-    height / (phaseSlots + 1 / 3),
+    height / (phaseSlots + 2 / 3),
     halfWidth * 1.05,
   )
   return { block: Math.max(block, 0), total, half }
