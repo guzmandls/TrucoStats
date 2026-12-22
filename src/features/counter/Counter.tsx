@@ -13,7 +13,6 @@ import {
   maxOffset,
   phaseOf,
   phaseOffset,
-  halfLinePosition,
   sheetLayout,
   type Phase,
   type SheetLayout,
@@ -219,7 +218,7 @@ export function Counter({ counter, gestures }: CounterProps) {
   )
 }
 
-// Lo que se mueve dentro de cada mitad: los cuadrados y la línea del medio.
+// Lo que se mueve dentro de cada mitad: los cuadrados.
 function SheetTrack({
   layout,
   offset,
@@ -235,14 +234,6 @@ function SheetTrack({
       style={{ transform: `translateY(${-offset}px)` }}
     >
       <ScoreMarks points={points} layout={layout} />
-      {/* La línea de la mitad separa las malas de las buenas. */}
-      {layout.half > 0 && (
-        <div
-          className={styles.halfLine}
-          style={{ top: halfLinePosition(layout) }}
-          aria-hidden="true"
-        />
-      )}
     </div>
   )
 }

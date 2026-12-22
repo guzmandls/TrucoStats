@@ -31,7 +31,7 @@
   border-left: var(--divider-width) solid var(--line-strong);
 }
 
-/* Los cuadrados y la línea del medio de una mitad. */
+/* Los cuadrados de una mitad. */
 .track {
   position: absolute;
   top: 0;
@@ -76,17 +76,6 @@
 
 .repeating {
   background-color: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-
-/* La línea del medio de la partida: la mitad del objetivo. */
-.halfLine {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: var(--border-width);
-  transform: translateY(-50%);
-  background: var(--ink);
-  pointer-events: none;
 }
 
 /* "Malas" / "Buenas": ocupa el primer renglón, pegado al borde de afuera. La

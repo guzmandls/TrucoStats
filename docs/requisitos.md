@@ -235,9 +235,9 @@ Dibujar los segmentos con el dedo sigue descartado: los cuadrados se dibujan sol
 - Simula una hoja con renglones horizontales finos; cada cuadrado se apoya sobre un renglón y ocupa casi todo su lugar (el 78 % del alto).
 - Los cuadrados van siempre en una sola columna por equipo (nunca en dos). Su tamaño se calcula para que una parte entera (las malas o las buenas) entre en la pantalla sin moverla.
 - Cada parte empieza con un renglón de título. En la esquina de arriba de cada mitad, hacia afuera (Nosotros a la izquierda, Ellos a la derecha), se lee solo la parte en la que está ese equipo: "Malas" o "Buenas", con una línea de tinta debajo, sobre el primer renglón, y otra al costado que sube hasta el borde de arriba. Queda fijo, siempre a la vista. Un equipo está en buenas cuando pasa la mitad del objetivo (a 30, desde 16).
-- Cada mitad se mueve por su cuenta: mientras el equipo está en malas muestra las malas desde arriba; cuando pasa a buenas, su mitad se corre sola y muestra las buenas desde arriba, exactamente igual que las malas al empezar (la línea del medio queda en el borde de arriba, fuera de la vista). Si vuelve a malas (al restar o deshacer), vuelve a mostrar las malas. Así casi nunca hace falta mover la hoja.
+- Cada mitad se mueve por su cuenta: mientras el equipo está en malas muestra las malas desde arriba; cuando pasa a buenas, su mitad se corre sola y muestra las buenas desde arriba, exactamente igual que las malas al empezar. Si vuelve a malas (al restar o deshacer), vuelve a mostrar las malas. Así casi nunca hace falta mover la hoja.
 - Igual se puede mover en cualquier momento deslizando sobre la línea del medio (o con la rueda del mouse): se mueven las dos mitades juntas y, al soltar, se acomodan a un renglón entero para que los renglones de los dos equipos queden alineados. Cuando un equipo anota, su mitad vuelve sola a su lugar.
-- Una línea de tinta marca la mitad de la partida en cada mitad de la hoja (sin rótulos).
+- No hay línea que marque la mitad de la partida: cada parte (malas o buenas) llena la hoja entera, y la palabra de la esquina dice en cuál está el equipo.
 - Con el celular acostado el marcador se compacta para dejarle alto a la hoja.
 
 **Cambio del puntaje de victoria**
