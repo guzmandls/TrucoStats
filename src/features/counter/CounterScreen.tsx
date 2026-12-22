@@ -397,11 +397,6 @@ function GesturesHelp({ onClose }: { onClose: () => void }) {
         <dd>Resta un punto.</dd>
         <dt>Deslizar hacia abajo y mantener</dt>
         <dd>Resta de a uno hasta soltar.</dd>
-        <dt>Deslizar sobre la línea del medio</dt>
-        <dd>
-          Mueve la hoja hacia arriba o hacia abajo, sin anotar. Al pasar a
-          buenas, la hoja de ese equipo arranca de nuevo desde arriba.
-        </dd>
         <dt>Tocar «a 30»</dt>
         <dd>Cambia la puntuación máxima.</dd>
         <dt>N y E</dt>

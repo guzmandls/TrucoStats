@@ -134,7 +134,7 @@ describe('StartGroupGameScreen', () => {
     raiseObjective()
     addTo('Juan', 'Nosotros')
     addTo('Pedro', 'Ellos')
-    expect(objectiveValue()).toBe('35')
+    expect(objectiveValue()).toBe('40')
   })
 
   it('vuelve al grupo con el botón de la barra', async () => {

@@ -18,7 +18,12 @@ import {
 } from '../../components/ui'
 import { clearGame, gameSlot } from '../counter/gameStorage'
 import type { GameContext } from '../counter/gameContext'
-import { MIN_TARGET, MAX_TARGET, clampTarget } from '../counter/useCounter'
+import {
+  MIN_TARGET,
+  MAX_TARGET,
+  TARGET_STEP,
+  clampTarget,
+} from '../counter/useCounter'
 import type { Modality, Participant } from '../matches/types'
 import { CloseIcon } from '../../components/Icons'
 import { normalizeName } from '../matches/guests'
@@ -37,8 +42,6 @@ interface Guest {
 }
 
 const MAX_GUEST_NAME_LENGTH = 20
-
-const TARGET_STEP = 5
 
 const DEFAULT_TARGETS: Record<Modality, number> = {
   '1v1': 20,

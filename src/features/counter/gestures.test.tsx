@@ -392,7 +392,7 @@ describe('gestos del contador: menú abierto', () => {
   })
 })
 
-describe('hoja: malas, buenas y desplazamiento', () => {
+describe('hoja: malas y buenas', () => {
   it('cada mitad dice solo la parte en la que está su equipo', () => {
     renderCounter()
     expect(screen.getByTestId('phase-nos')).toHaveTextContent(/^Malas$/)
@@ -417,16 +417,25 @@ describe('hoja: malas, buenas y desplazamiento', () => {
     expect(zone('nos').dataset.offset).toBe('0')
   })
 
-  it('deslizar sobre la línea del medio mueve la hoja sin anotar', () => {
+  it('la hoja no se puede mover a mano', () => {
     renderCounter()
-    const scroller = screen.getByTestId('sheet-scroller')
-    fireEvent.pointerDown(scroller, { pointerId: 5, clientY: 400 })
-    fireEvent.pointerMove(scroller, { pointerId: 5, clientY: 300 })
-    fireEvent.pointerUp(scroller, { pointerId: 5, clientY: 300 })
-    expect(score('nos')).toBe(0)
-    expect(score('ellos')).toBe(0)
-    expect(Number(zone('nos').dataset.offset)).toBeGreaterThan(0)
-    expect(zone('nos').dataset.offset).toBe(zone('ellos').dataset.offset)
+    expect(screen.queryByTestId('sheet-scroller')).not.toBeInTheDocument()
+  })
+
+  it('a 20, toda la partida entra en la hoja: al pasar a buenas no se corre nada', () => {
+    renderCounter()
+    fireEvent.click(
+      screen.getByRole('button', { name: /Partida a 30\. Cambiar/ }),
+    )
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Bajar puntuación máxima' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Listo' }))
+    for (let i = 0; i < 11; i += 1) {
+      tap('nos')
+    }
+    expect(screen.getByTestId('phase-nos')).toHaveTextContent(/^Buenas$/)
+    expect(zone('nos').dataset.offset).toBe('0')
   })
 
   it('tocar el objetivo del marcador abre el cambio de puntuación máxima', () => {
@@ -438,25 +447,10 @@ describe('hoja: malas, buenas y desplazamiento', () => {
       screen.getByRole('button', { name: 'Subir puntuación máxima' }),
     )
     expect(
-      screen.getByRole('button', { name: /Partida a 35\. Cambiar/ }),
+      screen.getByRole('button', { name: /Partida a 40\. Cambiar/ }),
     ).toBeInTheDocument()
     // Con el cambio abierto, tocar la hoja no anota.
     tap('nos')
     expect(score('nos')).toBe(0)
-  })
-})
-
-describe('hoja: volver a su lugar', () => {
-  it('después de mover la hoja, anotar un punto la devuelve a su lugar', () => {
-    renderCounter()
-    const scroller = screen.getByTestId('sheet-scroller')
-    fireEvent.pointerDown(scroller, { pointerId: 5, clientY: 400 })
-    fireEvent.pointerMove(scroller, { pointerId: 5, clientY: 300 })
-    fireEvent.pointerUp(scroller, { pointerId: 5, clientY: 300 })
-    expect(Number(zone('nos').dataset.offset)).toBeGreaterThan(0)
-    tap('nos')
-    expect(zone('nos').dataset.offset).toBe('0')
-    // La otra mitad, que no anotó, queda donde se la dejó.
-    expect(Number(zone('ellos').dataset.offset)).toBeGreaterThan(0)
   })
 })

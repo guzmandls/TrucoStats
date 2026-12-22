@@ -17,13 +17,15 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  background-image: repeating-linear-gradient(
+  /* Un renglón por tira: así, al correr la mitad un número entero de
+     renglones, sus renglones siguen alineados con los de la otra mitad. */
+  background-image: linear-gradient(
     to bottom,
     var(--line) 0,
     var(--line) 1px,
-    transparent 1px,
-    transparent var(--row-height)
+    transparent 1px
   );
+  background-size: 100% var(--row-height);
   transition: background-color var(--duration-fast) ease;
 }
 
@@ -38,23 +40,6 @@
   left: 0;
   right: 0;
   height: 100%;
-}
-
-/* Franja invisible sobre la línea que separa a los equipos: deslizar ahí mueve
-   la hoja hacia arriba o hacia abajo, sin anotar. */
-.scroller {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: var(--tap-min);
-  transform: translateX(-50%);
-  cursor: ns-resize;
-  touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
 }
 
 /* La hoja de quien anota: tocar, mantener y deslizar son gestos de la app, no

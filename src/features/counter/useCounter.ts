@@ -53,7 +53,7 @@ import { activeMatches } from '../matches/status'
 export const DEFAULT_TARGET = 30
 export const MIN_TARGET = 10
 export const MAX_TARGET = 100
-export const TARGET_STEP = 5
+export const TARGET_STEP = 10
 
 interface GameState {
   counter: CounterState

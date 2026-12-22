@@ -51,10 +51,12 @@ describe('useCounter', () => {
     expect(result.current.winner).toBeNull()
   })
 
-  it('ajusta el objetivo a múltiplos de 5 dentro de 10..100', () => {
+  it('ajusta el objetivo a múltiplos de 10 dentro de 10..100', () => {
     const { result } = renderHook(() => useCounter())
     act(() => result.current.setTarget(27))
-    expect(result.current.target).toBe(25)
+    expect(result.current.target).toBe(30)
+    act(() => result.current.setTarget(24))
+    expect(result.current.target).toBe(20)
     act(() => result.current.setTarget(3))
     expect(result.current.target).toBe(10)
     act(() => result.current.setTarget(1000))

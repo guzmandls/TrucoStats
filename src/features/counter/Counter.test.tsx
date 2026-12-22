@@ -81,7 +81,7 @@ describe('CounterScreen', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Subir puntuación máxima' }),
     )
-    expect(screen.getByTestId('objective-value')).toHaveTextContent('35')
+    expect(screen.getByTestId('objective-value')).toHaveTextContent('40')
   })
 
   it('permite cambiar la puntuación máxima con la partida empezada', () => {
@@ -91,7 +91,7 @@ describe('CounterScreen', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Subir puntuación máxima' }),
     )
-    expect(screen.getByTestId('objective-value')).toHaveTextContent('35')
+    expect(screen.getByTestId('objective-value')).toHaveTextContent('40')
   })
 
   it('no permite bajar la puntuación máxima por debajo del puntaje logrado', () => {

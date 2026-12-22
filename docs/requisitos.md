@@ -147,7 +147,7 @@ Existen dos tipos de partida:
 - El puntaje de victoria predeterminado se elegirá según la modalidad (1 vs. 1, 2 vs. 2 o 3 vs. 3).
 - El puntaje de victoria podrá modificarse antes de iniciar la partida y también durante la partida en curso, desde el sector superior del contador.
 - El puntaje de victoria nunca podrá fijarse en un valor ya alcanzado por algún equipo: para bajarlo primero habrá que corregir el marcador con Deshacer.
-- Se admitirán puntajes entre 10 y 100, en intervalos de 5.
+- Se admitirán puntajes entre 10 y 100, en intervalos de 10.
 - El creador será el único anotador autorizado.
 - Los demás integrantes podrán visualizar la partida en curso cuando tengan conexión, pero no modificarla.
 
@@ -177,7 +177,6 @@ Dibujar los segmentos con el dedo sigue descartado: los cuadrados se dibujan sol
 | Deslizar hacia arriba y mantener el dedo apoyado | Igual que mantener apretado: sigue sumando hasta soltar (todo cuenta como una sola jugada). |
 | Deslizar hacia abajo un tramo corto (unos 32 px) | Resta un punto. |
 | Deslizar hacia abajo y mantener el dedo apoyado | Resta de a uno, cada vez más rápido, hasta soltar. |
-| Deslizar sobre la línea del medio (una franja de 44 px) | Mueve la hoja hacia arriba o hacia abajo, sin anotar. |
 
 - El equipo se decide al apoyar el dedo: si el dedo cruza la línea del medio, el gesto sigue siendo del equipo donde empezó.
 - El toque cuenta al levantar el dedo. Un movimiento chico e involuntario (hasta 10 px) no lo anula; un deslizamiento hacia un costado, o uno vertical más corto que el tramo, no anota nada.
@@ -233,17 +232,18 @@ Dibujar los segmentos con el dedo sigue descartado: los cuadrados se dibujan sol
 **La hoja**
 
 - Simula una hoja con renglones horizontales finos; cada cuadrado se apoya sobre un renglón y ocupa casi todo su lugar (el 78 % del alto).
-- Los cuadrados van siempre en una sola columna por equipo (nunca en dos). Su tamaño se calcula para que una parte entera (las malas o las buenas) entre en la pantalla sin moverla.
+- Los cuadrados van siempre en una sola columna por equipo (nunca en dos).
+- A 10 y a 20 la partida entera va en una sola hoja y se anota de corrido, sin cambiar de pantalla al pasar a buenas (los cuadrados se achican si hace falta para que entren los 4). Desde 30 la hoja se parte en dos y los cuadrados se calculan para que una parte entera (las malas o las buenas) entre en la pantalla.
 - Cada parte empieza con un renglón de título. En la esquina de arriba de cada mitad, hacia afuera (Nosotros a la izquierda, Ellos a la derecha), se lee solo la parte en la que está ese equipo: "Malas" o "Buenas", con una línea de tinta debajo, sobre el primer renglón, y otra al costado que sube hasta el borde de arriba. Queda fijo, siempre a la vista. Un equipo está en buenas cuando pasa la mitad del objetivo (a 30, desde 16).
-- Cada mitad se mueve por su cuenta: mientras el equipo está en malas muestra las malas desde arriba; cuando pasa a buenas, su mitad se corre sola y muestra las buenas desde arriba, exactamente igual que las malas al empezar. Si vuelve a malas (al restar o deshacer), vuelve a mostrar las malas. Así casi nunca hace falta mover la hoja.
-- Igual se puede mover en cualquier momento deslizando sobre la línea del medio (o con la rueda del mouse): se mueven las dos mitades juntas y, al soltar, se acomodan a un renglón entero para que los renglones de los dos equipos queden alineados. Cuando un equipo anota, su mitad vuelve sola a su lugar.
+- Con la hoja partida, cada mitad se mueve sola: mientras el equipo está en malas muestra las malas desde arriba; cuando pasa a buenas, su mitad se corre sola y muestra las buenas desde arriba, exactamente igual que las malas al empezar. Si vuelve a malas (al restar o deshacer), vuelve a mostrar las malas. Así casi nunca hace falta mover la hoja.
+- La hoja no se puede mover a mano.
 - No hay línea que marque la mitad de la partida: la palabra de la esquina dice en qué parte está cada equipo. Debajo del último cuadrado de cada parte queda un renglón libre.
 - Con el celular acostado el marcador se compacta para dejarle alto a la hoja.
 
 **Cambio del puntaje de victoria**
 
 - El puntaje de victoria no se muestra dentro de la hoja: se ve en el objetivo del marcador y se cambia tocándolo o desde el menú.
-- La opción del menú muestra el puntaje actual entre dos botones "−" y "+", que lo ajustan de 5 en 5.
+- La opción del menú muestra el puntaje actual entre dos botones "−" y "+", que lo ajustan de 10 en 10: el puntaje de victoria es siempre un múltiplo de 10 (así las malas y las buenas tienen la misma cantidad de cuadrados y los renglones quedan alineados).
 - El botón "−" se deshabilita cuando el puntaje ya no puede bajar sin quedar en un valor alcanzado.
 
 ### 4.5. Finalización de partidas
@@ -427,7 +427,7 @@ La idea: antes de cada partida se calcula **qué tan probable era que ganara cad
 **Cómo se calcula una partida**
 
 1. Se calcula el tamaño de la partida: `30 × factor de objetivo × factor de diferencia`.
-   - Factor de objetivo: `objetivo / 30`, entre 0,5 y 1,5 (a 40 puntos mueve 1,33 veces; a 15 o menos, la mitad).
+   - Factor de objetivo: `objetivo / 30`, entre 0,5 y 1,5 (a 40 puntos mueve 1,33 veces; a 10, la mitad).
    - Factor de diferencia: `0,75 + 0,5 × diferencia / objetivo`, de 0,75 (ganar muy ajustado) a 1,25 (golear por todo el objetivo).
 2. Se calcula la probabilidad de que gane cada equipo, con el promedio de puntos de sus integrantes: `1 / (1 + 10 ^ ((promedio del rival − promedio propio) / 600))`. Entre parejos es 0,5.
 3. Cada integrante del equipo ganador **suma** `3 × tamaño × (1 − su probabilidad de ganar)`, y cada integrante del equipo perdedor **resta** lo mismo.
