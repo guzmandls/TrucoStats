@@ -33,6 +33,18 @@
   border-left: var(--divider-width) solid var(--line-strong);
 }
 
+/* La línea de la mitad, de borde a borde de la hoja, cuando la partida entera
+   va en una sola hoja: separa las malas de las buenas. */
+.halfLine {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  height: var(--divider-width);
+  background: var(--line-strong);
+  pointer-events: none;
+}
+
 /* Los cuadrados de una mitad. */
 .track {
   position: absolute;
@@ -78,7 +90,9 @@
   padding: 0 var(--space-3);
   border-bottom: var(--border-width) solid var(--ink);
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  /* Con renglones muy bajos (celular acostado) la palabra se achica para
+     entrar en su renglón. */
+  font-size: min(var(--text-lg), calc(var(--row-height) * 0.7));
   font-weight: 700;
   line-height: 1;
   letter-spacing: var(--tracking-tight);

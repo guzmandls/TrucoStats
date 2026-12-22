@@ -2,6 +2,7 @@ import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ScoreMarks } from './ScoreMarks'
 import {
+  halfLinePosition,
   halfPoints,
   phaseOf,
   phaseOffset,
@@ -99,10 +100,17 @@ describe('hoja del contador', () => {
     for (const target of [10, 20]) {
       const layout = sheetLayout(target, 600, 195)
       expect(layout.split).toBe(false)
-      // Los cuadrados siguen uno debajo del otro, sin renglón de por medio.
-      expect(slotPosition(layout, 2) - slotPosition(layout, 1)).toBeCloseTo(
-        layout.block,
-      )
+      // Las malas siguen una debajo de la otra (a 20 son dos).
+      if (layout.half > 1) {
+        expect(slotPosition(layout, 1) - slotPosition(layout, 0)).toBeCloseTo(
+          layout.block,
+        )
+      }
+      // Las buenas arrancan un renglón más abajo, debajo de la línea de la
+      // mitad.
+      expect(
+        slotPosition(layout, layout.half) - halfLinePosition(layout),
+      ).toBeCloseTo(layout.block / 3)
       // Todos entran en la pantalla, con un renglón libre abajo.
       expect(
         slotPosition(layout, layout.total - 1) +
@@ -112,6 +120,14 @@ describe('hoja del contador', () => {
       // En buenas no se corre nada.
       expect(phaseOffset(layout, 'buenas')).toBe(0)
     }
+  })
+
+  it('en una tablet, una partida a 30 también va entera en una sola hoja', () => {
+    expect(sheetLayout(30, 760, 380).split).toBe(false)
+    // En un celular, no: se parte en dos.
+    expect(sheetLayout(30, 580, 195).split).toBe(true)
+    // Ni cuando aparece o se esconde la barra del navegador.
+    expect(sheetLayout(30, 660, 195).split).toBe(true)
   })
 
   it('a 20 en una pantalla baja, igual entra entera aunque los cuadrados se achiquen', () => {

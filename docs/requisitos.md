@@ -233,11 +233,13 @@ Dibujar los segmentos con el dedo sigue descartado: los cuadrados se dibujan sol
 
 - Simula una hoja con renglones horizontales finos; cada cuadrado se apoya sobre un renglón y ocupa casi todo su lugar (el 78 % del alto).
 - Los cuadrados van siempre en una sola columna por equipo (nunca en dos).
-- A 10 y a 20 la partida entera va en una sola hoja y se anota de corrido, sin cambiar de pantalla al pasar a buenas (los cuadrados se achican si hace falta para que entren los 4). Desde 30 la hoja se parte en dos y los cuadrados se calculan para que una parte entera (las malas o las buenas) entre en la pantalla.
+- **Hoja entera:** a 10 y a 20 la partida entera va siempre en una sola hoja y se anota de corrido, sin cambiar de pantalla al pasar a buenas (los cuadrados se achican si hace falta para que entren los 4). Con objetivos más altos también va entera si los cuadrados quedan casi del mismo tamaño (al menos el 85 %) que mostrando una parte por vez: pasa, por ejemplo, a 30 en una tablet. En un celular, a 30 o más, no.
+  - Con la hoja entera, entre las malas y las buenas queda un renglón. Cuando algún equipo pasa a buenas aparece la línea de la mitad, de borde a borde de la hoja, como en la hoja de papel.
+- **Hoja partida:** si no, la hoja se parte en dos y los cuadrados se calculan para que una parte entera (las malas o las buenas) entre en la pantalla. Así no hay línea de la mitad.
 - Cada parte empieza con un renglón de título. En la esquina de arriba de cada mitad, hacia afuera (Nosotros a la izquierda, Ellos a la derecha), se lee solo la parte en la que está ese equipo: "Malas" o "Buenas", con una línea de tinta debajo, sobre el primer renglón, y otra al costado que sube hasta el borde de arriba. Queda fijo, siempre a la vista. Un equipo está en buenas cuando pasa la mitad del objetivo (a 30, desde 16).
 - Con la hoja partida, cada mitad se mueve sola: mientras el equipo está en malas muestra las malas desde arriba; cuando pasa a buenas, su mitad se corre sola y muestra las buenas desde arriba, exactamente igual que las malas al empezar. Si vuelve a malas (al restar o deshacer), vuelve a mostrar las malas. Así casi nunca hace falta mover la hoja.
 - La hoja no se puede mover a mano.
-- No hay línea que marque la mitad de la partida: la palabra de la esquina dice en qué parte está cada equipo. Debajo del último cuadrado de cada parte queda un renglón libre.
+- La palabra de la esquina dice en qué parte está cada equipo. Debajo del último cuadrado queda un renglón libre. Con renglones muy bajos (celular acostado), la palabra se achica para entrar en su renglón.
 - Con el celular acostado el marcador se compacta para dejarle alto a la hoja.
 
 **Cambio del puntaje de victoria**

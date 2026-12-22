@@ -438,6 +438,32 @@ describe('hoja: malas y buenas', () => {
     expect(zone('nos').dataset.offset).toBe('0')
   })
 
+  it('con la partida entera en la hoja, la línea de la mitad aparece al pasar a buenas', () => {
+    renderCounter()
+    fireEvent.click(
+      screen.getByRole('button', { name: /Partida a 30\. Cambiar/ }),
+    )
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Bajar puntuación máxima' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Listo' }))
+    for (let i = 0; i < 10; i += 1) {
+      tap('nos')
+    }
+    expect(screen.queryByTestId('half-line')).not.toBeInTheDocument()
+    tap('nos')
+    expect(screen.getByTestId('half-line')).toBeInTheDocument()
+  })
+
+  it('con la hoja partida en dos no hay línea de la mitad', () => {
+    renderCounter()
+    for (let i = 0; i < 16; i += 1) {
+      tap('nos')
+    }
+    expect(screen.getByTestId('phase-nos')).toHaveTextContent(/^Buenas$/)
+    expect(screen.queryByTestId('half-line')).not.toBeInTheDocument()
+  })
+
   it('tocar el objetivo del marcador abre el cambio de puntuación máxima', () => {
     renderCounter()
     fireEvent.click(

@@ -8,6 +8,7 @@ import {
 import type { Team } from './counterLogic'
 import { ScoreMarks } from './ScoreMarks'
 import {
+  halfLinePosition,
   phaseOf,
   phaseOffset,
   sheetLayout,
@@ -60,6 +61,10 @@ export function Counter({ counter, gestures }: CounterProps) {
   const row = layout.block / 3
 
   const phase = (team: Team) => phaseOf(counter.points(team), counter.target)
+  // Con la partida entera en una sola hoja, la línea de la mitad aparece cuando
+  // algún equipo pasa a buenas, como en la hoja de papel.
+  const showHalfLine =
+    !layout.split && layout.half > 0 && TEAMS.some((t) => phase(t) === 'buenas')
 
   return (
     <div
@@ -95,6 +100,14 @@ export function Counter({ counter, gestures }: CounterProps) {
           </div>
         )
       })}
+
+      {showHalfLine && (
+        <div
+          className={styles.halfLine}
+          data-testid="half-line"
+          style={{ top: `${halfLinePosition(layout)}px` }}
+        />
+      )}
     </div>
   )
 }
