@@ -83,11 +83,11 @@ export function sheetLayout(
   const total = Math.max(1, Math.ceil(target / 5))
   const half = halfPoints(target) / 5
   // La parte más larga (malas o buenas) entra entera, con su renglón de título
-  // arriba, y llena la hoja justo (sin renglón sobrante abajo).
+  // arriba y un renglón libre abajo.
   const phaseSlots = Math.max(half, total - half, 1)
   const block = Math.min(
     MAX_BLOCK,
-    height / (phaseSlots + 1 / 3),
+    height / (phaseSlots + 2 / 3),
     halfWidth * 1.05,
   )
   return { block: Math.max(block, 0), total, half }

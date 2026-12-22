@@ -237,7 +237,7 @@ Dibujar los segmentos con el dedo sigue descartado: los cuadrados se dibujan sol
 - Cada parte empieza con un renglón de título. En la esquina de arriba de cada mitad, hacia afuera (Nosotros a la izquierda, Ellos a la derecha), se lee solo la parte en la que está ese equipo: "Malas" o "Buenas", con una línea de tinta debajo, sobre el primer renglón, y otra al costado que sube hasta el borde de arriba. Queda fijo, siempre a la vista. Un equipo está en buenas cuando pasa la mitad del objetivo (a 30, desde 16).
 - Cada mitad se mueve por su cuenta: mientras el equipo está en malas muestra las malas desde arriba; cuando pasa a buenas, su mitad se corre sola y muestra las buenas desde arriba, exactamente igual que las malas al empezar. Si vuelve a malas (al restar o deshacer), vuelve a mostrar las malas. Así casi nunca hace falta mover la hoja.
 - Igual se puede mover en cualquier momento deslizando sobre la línea del medio (o con la rueda del mouse): se mueven las dos mitades juntas y, al soltar, se acomodan a un renglón entero para que los renglones de los dos equipos queden alineados. Cuando un equipo anota, su mitad vuelve sola a su lugar.
-- No hay línea que marque la mitad de la partida: cada parte (malas o buenas) llena la hoja entera, y la palabra de la esquina dice en cuál está el equipo.
+- No hay línea que marque la mitad de la partida: la palabra de la esquina dice en qué parte está cada equipo. Debajo del último cuadrado de cada parte queda un renglón libre.
 - Con el celular acostado el marcador se compacta para dejarle alto a la hoja.
 
 **Cambio del puntaje de victoria**
